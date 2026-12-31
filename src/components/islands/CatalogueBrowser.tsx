@@ -1,0 +1,67 @@
+import {useEffect,useRef,useState} from 'react';
+import {publicGet} from '../../lib/public-catalogue';
+import {asProduct,uniqueCards,validateQuery,CatalogueFailure,disclaimer,type PublicCard,type PublicCategory,type PublicCollection,type Meta} from '../../lib/catalogue-contract';
+import ProductTile from './ProductTile';
+type ErrorState={status:number;code:string}|null;
+export default function CatalogueBrowser({initial,initialMeta,initialError,collections,categories,scope,initialQuery}:{initial:PublicCard[];initialMeta:Meta;initialError:ErrorState;collections:PublicCollection[];categories:PublicCategory[];scope?:string;initialQuery:string}){
+ const [items,setItems]=useState(initial),[meta,setMeta]=useState(initialMeta),[error,setError]=useState<ErrorState>(initialError),[loading,setLoading]=useState(false),[query,setQuery]=useState(new URLSearchParams(initialQuery).get('q')??''),[filters,setFilters]=useState(initialQuery);const wanted=useRef(initialQuery);const pendingAppend=useRef(false),pages=useRef<string[]>([initialQuery]);const request=useRef<AbortController|null>(null),sequence=useRef(0),form=useRef<HTMLFormElement>(null);const base=scope?'/collections/'+scope:'/collections';
+ const [activeCollection,setActiveCollection]=useState(scope??new URLSearchParams(initialQuery).get('collection')??'');
+ const categoryOptions=categories.filter(c=>c.count>0&&(!activeCollection||!c.collectionSlug||c.collectionSlug===activeCollection))
+   .filter((c,i,all)=>all.findIndex(option=>option.slug===c.slug)===i);
+ const applyForm=()=>{const params=new URLSearchParams(filters);const values=new FormData(form.current!);for(const key of new Set([...form.current!.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[name]')].filter(c=>c.tagName==='INPUT'||c.dataset.changed==='true'||params.getAll(c.name).length<=1).map(c=>c.name))){params.delete(key);for(const value of values.getAll(key))if(String(value).trim())params.append(key,String(value).trim());}if(form.current!.querySelector<HTMLSelectElement>('[name=collection]')?.dataset.changed==='true'&&!categoryOptions.length)params.delete('category');
+ params.delete('cursor');if(scope)params.set('collection',scope);return params;};
+ const load=async(params:URLSearchParams,append=false,push=false)=>{if(initialError&&push){const p=new URLSearchParams(params);if(scope)p.delete('collection');const target=new URL(base+(p.size?'?'+p:'')+'#catalogue',location.origin);if(target.pathname===location.pathname&&target.search===location.search)location.reload();else window.location.assign(target.href);return;}wanted.current=params.toString();pendingAppend.current=append;request.current?.abort();const controller=new AbortController();request.current=controller;const version=++sequence.current;setLoading(true);setError(null);try{validateQuery(params);const response=await publicGet('products',params,controller.signal);if(version!==sequence.current)return;const next=append?uniqueCards(items,response.data):response.data;setItems(next);setMeta(response.meta);setFilters(params.toString());setActiveCollection(scope??params.get('collection')??'');setQuery(params.get('q')??'');pages.current=append?[...pages.current,params.toString()]:[params.toString()];const publicParams=new URLSearchParams(params);if(scope)publicParams.delete('collection');const address=base+(publicParams.size?'?'+publicParams:'')+'#catalogue';history[push?'pushState':'replaceState']({...(push?{}:history.state),catalogue:{queries:pages.current}},'',address);}catch(e){if(controller.signal.aborted||version!==sequence.current)return;const failure=e instanceof CatalogueFailure?e:new CatalogueFailure(503,'SERVICE_UNAVAILABLE');setError({status:failure.status,code:failure.code});}finally{if(version===sequence.current)setLoading(false);}};
+ useEffect(()=>{
+  const restore=async()=>{pendingAppend.current=false;const p=new URLSearchParams(location.search);if(scope){p.delete('collection');p.set('collection',scope);}setQuery(p.get('q')??'');setFilters(p.toString());setActiveCollection(scope??p.get("collection")??"");
+   const queries=history.state?.catalogue?.queries;
+   const sameQuery=(raw:unknown)=>{
+     if(typeof raw!=='string'||raw.length>4096)return false;
+     const expected=new URLSearchParams(raw),actual=new URLSearchParams(p);
+     expected.sort();actual.sort();return expected.toString()===actual.toString();
+   };
+   if(Array.isArray(queries)&&queries.length>1&&queries.length<=32&&sameQuery(queries.at(-1))&&queries.every(q=>typeof q==='string'&&q.length<=4096)){
+    request.current?.abort();const controller=new AbortController();request.current=controller;const version=++sequence.current;setLoading(true);setError(null);wanted.current=p.toString();let merged:PublicCard[]=[];
+    try{let last;for(const q of queries){last=await publicGet('products',new URLSearchParams(q),controller.signal);merged=uniqueCards(merged,last.data);}if(version===sequence.current&&last){setItems(merged);setMeta(last.meta);pages.current=queries;}}catch(e){if(!controller.signal.aborted&&version===sequence.current){const f=e instanceof CatalogueFailure?e:new CatalogueFailure(503,'SERVICE_UNAVAILABLE');setError({status:f.status,code:f.code});wanted.current=p.toString();}}finally{if(version===sequence.current)setLoading(false);}
+   }else{pages.current=[p.toString()];void load(p);}
+  };
+  // Server HTML already contains fresh results. Only replay cursor history when returning from a detail page.
+  if(history.state?.catalogue?.queries?.length>1)void restore();else history.replaceState({...history.state,catalogue:{queries:[initialQuery]}},'');
+  window.addEventListener('popstate',restore);return()=>{request.current?.abort();window.removeEventListener('popstate',restore);};
+ },[]);
+ useEffect(()=>{window.dispatchEvent(new Event('catalogue-rendered'));},[items,filters]);
+ const params=new URLSearchParams(filters),hasQuery=[...params].some(([k,v])=>!['collection','limit','sort','cursor'].includes(k)&&v)||params.has('collection')&&!scope;
+ const [expanded,setExpanded]=useState(false);
+ useEffect(()=>{
+   if(!history.state?.returnDesign&&location.hash==='#catalogue')document.getElementById('catalogue-title')?.focus();
+   const remember=(e:MouseEvent)=>{
+     const link=(e.target as Element)?.closest<HTMLAnchorElement>('#product-grid .product-card a');
+     if(link&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&e.button===0&&link.origin===location.origin) history.replaceState({...history.state,returnDesign:link.pathname},'');
+   };
+   document.addEventListener('click',remember);
+   return ()=>document.removeEventListener('click',remember);
+ },[]);
+ useEffect(()=>{
+   const path=history.state?.returnDesign;
+   if(!path||loading||error||pages.current.length<(history.state?.catalogue?.queries?.length??0))return;
+   const link=Array.from(document.querySelectorAll<HTMLAnchorElement>('.product-card a')).find(el=>el.pathname===path);
+   if(link){link.focus({preventScroll:true});link.scrollIntoView({block:'center'});history.replaceState({...history.state,returnDesign:null},'');}
+ },[items,loading]);
+ const refresh=()=>{const p=new URLSearchParams(wanted.current);if(error?.code==='INVALID_CURSOR')p.delete('cursor');if(scope)p.set('collection',scope);void load(p,error?.code!=='INVALID_CURSOR'&&pendingAppend.current,true);};
+ const noCatalogue=!error&&!loading&&!hasQuery&&!params.has('cursor')&&!items.length&&meta.total===0&&!collections.some(c=>c.count>0&&(!scope||scope===c.slug));
+ if(noCatalogue)return <div className="consult-instead">
+   <h3>{scope?'Have a reference in mind?':'Tell us what you’re looking for.'}</h3>
+   <p>We’re preparing our online selection. Bring a photo to Vidyapati Chowk or describe a design to us.</p>
+   <div className="actions"><a className="text-link" href="/custom">Discuss your idea</a><a className="text-link" href="/contact">Plan a visit →</a></div>
+   <p className="catalogue-caption">{disclaimer}</p>
+ </div>;
+ const optionsAvailable=!!(categories.length||items.length||params.has('sort')||collections.some(c=>c.count));
+ return <div aria-busy={loading} className="browse-results"><form ref={form} className="catalogue-controls compact-controls" action={base+'#catalogue'} method="get" onSubmit={e=>{e.preventDefault();setExpanded(false);void load(applyForm(),false,true);}} key={filters.replace(/cursor=[^&]*/,'')}><div className="field"><label htmlFor="catalogue-query">Find a design</label><input id="catalogue-query" type="search" name="q" maxLength={100} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Design name or code" enterKeyHint="search"/></div>{optionsAvailable&&<button className="btn btn-secondary" type="button" aria-controls="browse-filters" aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>Filter &amp; sort {expanded?'−':'+'}</button>}
+ <button className="btn btn-primary" type="submit" disabled={loading}>Find designs</button>
+ <div className="filter-tray" id="browse-filters" hidden={!expanded}>
+ {!scope&&collections.some(c=>c.count>0)&&<div className="field"><label htmlFor="catalogue-collection">Collection</label><select onChange={e=>{
+   e.currentTarget.dataset.changed='true';
+   setActiveCollection(e.currentTarget.value);
+   const child=form.current?.querySelector<HTMLSelectElement>('#catalogue-category');
+   if(child){child.value='';child.dataset.changed='true';}
+ }} id="catalogue-collection" name="collection" defaultValue={params.get('collection')??''}><option value="">All collections</option>{collections.filter(c=>c.count>0).map(c=><option key={c.slug} value={c.slug}>{c.name}</option>)}</select></div>}{categoryOptions.length>0&&<div className="field"><label htmlFor="catalogue-category">Category</label><select onChange={e=>{e.currentTarget.dataset.changed='true';}} name="category" id="catalogue-category" defaultValue={activeCollection===(scope??params.get('collection')??'')?params.get('category')??'':''}><option value="">All categories</option>{categoryOptions.map(c=><option key={c.id} value={c.slug}>{c.name}</option>)}</select></div>}{(items.length>0||params.has('sort'))&&<div className="field"><label htmlFor="catalogue-sort">Arrange by</label><select onChange={e=>{e.currentTarget.dataset.changed='true';}} id="catalogue-sort" name="sort" defaultValue={params.get('sort')??'featured'}><option value="featured">Featured first</option><option value="recent">Recently added</option><option value="name">Name A–Z</option></select></div>}{['type','audience','style','occasion','material'].map(key=>{const options=Object.entries(meta.facets?.[key]??{}).filter(([,n])=>n>0);return options.length?<div className="field" key={key}><label htmlFor={'facet-'+key}>{key.charAt(0).toUpperCase()+key.slice(1)}</label><select onChange={e=>{e.currentTarget.dataset.changed='true';}} id={'facet-'+key} name={key} defaultValue={params.get(key)??''}><option value="">All</option>{options.map(([value])=><option key={value} value={value}>{value.replaceAll('-',' ')}</option>)}</select></div>:null;})}<button type="submit" disabled={loading} className="text-link">Apply filters →</button></div></form><div className="active-filters" aria-label="Active filters">{[...params].filter(([k])=>!['cursor','limit','sort','q'].includes(k)&&!(scope&&k==='collection')).map(([k,v],index)=><button key={k+v+index} className="text-link" type="button" onClick={()=>{const p=new URLSearchParams(filters);const remaining=p.getAll(k).filter(x=>x!==v);p.delete(k);remaining.forEach(x=>p.append(k,x));p.delete('cursor');void load(p,false,true);}}>Remove {k}: {v.replaceAll('-',' ')} ×</button>)}</div><div className="catalogue-results"><p role="status" aria-live="polite">{loading?'Updating designs…':error?'Catalogue request needs attention':`${meta.total??0} design${meta.total===1?'':'s'}`}{!error&&!loading&&params.get('q')?' for “'+params.get('q')+'”':''}</p>{hasQuery&&<a className="text-link" href={base+'#catalogue'}>Clear all</a>}</div>{error&&<div className="catalogue-state" role="alert"><h3>{error.code==='INVALID_CURSOR'?'This catalogue page has expired or changed.':error.status===400?'Please review your filters.':error.status===429?'A moment, please.':'The catalogue is temporarily unavailable.'}</h3><p>{error.code==='INVALID_CURSOR'?'Refresh the results to continue from the beginning.':error.status===400?'Clear the filters or try a shorter search.':(items.length?'Your existing results remain below. Please retry, or contact the shop.':'Please retry to view the catalogue, or contact the shop.')}</p><button type="button" className="btn btn-secondary" onClick={refresh}>{error.code==='INVALID_CURSOR'?'Refresh results':'Retry'}</button><a href="/contact" className="text-link">Contact the shop</a></div>}<div className="product-grid" id="product-grid">{items.map(c=><ProductTile key={c.public_id} product={asProduct(c)}/>)}</div>{!error&&!loading&&!items.length&&<div className="catalogue-empty-search"><h3>{hasQuery?'No designs match this search.':'The catalogue is being prepared.'}</h3><p>{hasQuery?'Try another name, code or collection.':'Only reviewed designs will appear here. Please speak with us about what you have in mind.'}</p><a href="/custom" className="text-link">Discuss your idea</a></div>}{!error&&meta.next_cursor&&<button type="button" className="btn btn-secondary" disabled={loading} onClick={()=>{const p=new URLSearchParams(filters);p.set('cursor',meta.next_cursor!);void load(p,true,true);}}>See more designs</button>}<p className="catalogue-caption">{disclaimer}</p></div>;
+}

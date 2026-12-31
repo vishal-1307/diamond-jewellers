@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/admin
 
-Sitemap: https://diamond-jewellers.vercel.app/sitemap-index.xml
+Sitemap: https://diamondjewellers.shop/sitemap-index.xml

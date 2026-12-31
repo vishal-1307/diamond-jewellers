@@ -1,0 +1,19 @@
+---
+import ShopInformation from '../layouts/ShopInformation.astro';
+import { CATALOGUE_DISCLAIMER } from '../lib/products';
+---
+<ShopInformation title="Catalogue disclaimer" description={CATALOGUE_DISCLAIMER}>
+  <section>
+    <h2>What the images show</h2>
+    <p>Some images are AI-generated illustrations. They show ideas for shapes, motifs and finishes. An illustrated piece may never have been made. A photograph can also look different from the piece in your hand, especially in colour and scale.</p>
+  </section>
+  <section>
+    <h2>What to confirm</h2>
+    <p>Use the design code to identify a reference. Ask about current availability, the metal, purity, weight, size, finish and price of the actual piece. For a specific occasion, mention the date and ask about timing.</p>
+    <p>For a payal, you might want to check the length and number of bells. For a ring, ask about the fit and width of the band. A picture alone cannot confirm these details.</p>
+  </section>
+  <section>
+    <h2>Bring a design to the shop</h2>
+    <p>Open your <a href="/saved">saved designs</a> on the same device or bring a screenshot with the design code. For an idea from elsewhere, <a href="/custom">start a custom enquiry</a> and attach your reference in WhatsApp.</p>
+  </section>
+</ShopInformation>

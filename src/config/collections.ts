@@ -1,0 +1,7 @@
+export const editorialCollections = [
+  {slug:'gold', value:'Gold', label:'Gold Jewellery', short:'Gold', image:'gold-editorial', title:'Gold Jewellery', description:'Explore gold designs for a wedding or for every day, from floral jhumkas to fine rings and engraved bangles.', alt:'AI-generated gold-coloured necklace and jhumkas on champagne stone'},
+  {slug:'silver', value:'Silver', label:'Silver Collection', short:'Silver', image:'silver-editorial', title:'Silver Jewellery', description:'Compare the fine links of a silver chain, the pattern of a bichhiya and the rows of ghungroo on a payal.', alt:'AI-generated silver-coloured anklets and bangle on cream limestone'},
+  {slug:'devotional', value:'Devotional', label:'Devotional Collection', short:'Devotional', image:'devotional-editorial', title:'Devotional', description:'A lotus in the bowl of a diya or a pendant for daily wear. Tell us which motif you would like to explore.', alt:'AI-generated diya and lotus medallion on warm stone'},
+  {slug:'coins-gifts', value:'Coins & Gifts', label:'Coins & Gifts', short:'Coins & Gifts', image:'gifts-editorial', title:'Coins & Gifts', description:'Choose a motif for a wedding, festival or family celebration. Ask us about the available sizes, metals and finishes.', alt:'AI-generated lotus keepsake discs beside an ivory gift box'},
+] as const;
+export type EditorialCollection = typeof editorialCollections[number];

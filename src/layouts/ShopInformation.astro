@@ -1,0 +1,19 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import {site} from '../config/site';
+interface Props {title:string;description:string}
+const {title,description}=Astro.props;
+---
+<BaseLayout title={title} description={description}>
+  <article class="reading section">
+    <h1>{title}</h1>
+    <p>{description}</p>
+    <slot/>
+    <section>
+      <h2>Contact the shop</h2>
+      <p>Call <a href={import.meta.env.PUBLIC_DESIGN_REVIEW==='1'?'/contact#preview':'tel:'+site.phoneTel}>{site.phoneDisplay}</a> or email <a href={import.meta.env.PUBLIC_DESIGN_REVIEW==='1'?'/contact#preview':'mailto:'+site.email}>{site.email}</a>.</p>
+      <address>{site.address.line1}, {site.address.line2}</address>
+      <a href="/contact">Plan your visit <span aria-hidden="true">→</span></a>
+    </section>
+  </article>
+</BaseLayout>

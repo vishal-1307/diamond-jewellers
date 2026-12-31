@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import DesignFilters from '../components/DesignFilters.astro';
+import NoMatches from '../components/NoMatches.astro';
+import Icon from '../components/ShopIcon.astro';
+---
+<BaseLayout title="Jewellery showroom view" description="Browse large jewellery references with Diamond Jewellers in Benipatti." noindex>
+  <section class="showroom wrap">
+    <div class="split">
+      <a href="/designs" data-back class="line"><Icon name="prev"/> Gallery</a>
+      <h1>Showroom</h1>
+      <button class="line" aria-label="Full screen" data-full><Icon name="full"/> <span>Full screen</span></button>
+    </div>
+    <DesignFilters/>
+    <NoMatches/>
+    <div class="viewer">
+      <button class="round" data-move="-1" aria-label="Previous design"><Icon name="prev"/></button>
+      <div class="viewer-photo"><img alt=""/><span data-index></span></div>
+      <button class="round" data-move="1" aria-label="Next design"><Icon name="next"/></button>
+      <div class="viewer-info">
+        <p class="kicker"></p><h2 aria-live="polite"></h2>
+        <p class="small">AI design reference</p>
+        <div class="row">
+          <a class="btn" data-view>View &amp; enquire <Icon name="arrow" size={17}/></a>
+          <button data-share class="line"><Icon name="qr"/> Show QR</button>
+        </div>
+      </div>
+    </div>
+    <p role="status" id="viewer-message"></p>
+    <noscript><a href="/designs">Browse the gallery</a></noscript>
+  </section>
+</BaseLayout>
+<script>
+  import {designs,filters,designImage,designPath,matchesDesign} from '../lib/designs';
+  import {shareDesign} from '../scripts/shop-dialogs';
+  import {publicGet} from '../lib/public-catalogue';
+  import {variants,type PublicCard} from '../lib/catalogue-contract';
+  const input=document.querySelector<HTMLInputElement>('.filter-bar input')!;
+  const select=document.querySelector<HTMLSelectElement>('.filter-bar select')!;
+  const viewer=document.querySelector<HTMLElement>('.viewer')!;
+  const photo=viewer.querySelector('img')!;
+  const controls=viewer.querySelectorAll<HTMLButtonElement>('[data-move]');
+  const params=new URLSearchParams(location.search);
+  input.value=(params.get('q')??'').slice(0,100);
+  const filter=params.get('filter')??'All';
+  select.value=filters.includes(filter)?filter:'All';
+  let desired=params.get('design');
+  type Slide={slug:string; name:string; collection:string; code:string; image:string; path:string; label:string; category:string};
+  const live:Slide[]=[];
+  let current:Slide|undefined;
+
+  function update(step=0) {
+    const q=input.value.trim();
+    const group=select.value;
+    const ideas=designs.filter(d=>matchesDesign(d,q,group)).map(d=>({
+      ...d,category:d.type,image:designImage(d),path:designPath(d),label:'AI design reference'
+    }));
+    const published=live.filter(d=>{
+      const categories=(d.collection+' '+d.category).toLowerCase();
+      const matches=group==='All'||categories.includes(group.toLowerCase().replace(/s$/,''));
+      const text=(d.name+' '+d.code+' '+categories).toLowerCase();
+      return matches&&q.toLowerCase().split(/\s+/).every(word=>text.includes(word));
+    });
+    const slides=[...published,...ideas];
+    const p=new URLSearchParams();
+    if(q) p.set('q',q);
+    if(group!=='All') p.set('filter',group);
+    const suffix=()=>p.size?'?'+p:'';
+    document.querySelector<HTMLAnchorElement>('[data-back]')!.href='/designs'+suffix();
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden=slides.length>0;
+    viewer.hidden=!slides.length;
+    if(slides.length){
+      const start=Math.max(0,slides.findIndex(x=>x.slug===desired));
+      const index=(start+step+slides.length)%slides.length;
+      current=slides[index];
+      if(step || !desired?.startsWith('shop-') || published.length) desired=current.slug;
+      p.set('design',current.slug);
+      photo.src=current.image;
+      photo.alt=current.name+' · '+current.label;
+      viewer.querySelector('[data-index]')!.textContent=(index+1)+' / '+slides.length;
+      viewer.querySelector('.kicker')!.textContent=current.collection+' · '+current.code;
+      viewer.querySelector('h2')!.textContent=current.name;
+      viewer.querySelector('.small')!.textContent=current.label;
+      viewer.querySelector<HTMLAnchorElement>('[data-view]')!.href=current.path;
+      controls.forEach(button=>button.disabled=slides.length===1);
+    } else current=undefined;
+    history.replaceState(null,'','/showroom'+suffix());
+  }
+  function filterSlides(){desired=null;update()}
+  input.oninput=filterSlides;
+  select.onchange=filterSlides;
+  document.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach(button=>button.onclick=()=>{
+    input.value='';
+    select.value='All';
+    filterSlides();
+    input.focus();
+  });
+  controls.forEach(button=>button.onclick=()=>update(Number(button.dataset.move)));
+  viewer.querySelector<HTMLButtonElement>('[data-share]')!.onclick=()=>{
+    if(current) void shareDesign(current.name,current.code,current.path);
+  };
+  document.addEventListener('keydown',event=>{
+    if(event.altKey||event.metaKey||event.ctrlKey||document.querySelector('dialog[open]')||
+      (event.target as Element).closest('input,select,textarea')) return;
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+      event.preventDefault();
+      update(event.key==='ArrowLeft'?-1:1);
+    }
+  });
+  let origin:Touch|undefined;
+  viewer.addEventListener('touchstart',e=>{origin=e.touches.length===1?e.touches[0]:undefined},{passive:true});
+  viewer.addEventListener('touchcancel',()=>{origin=undefined});
+  viewer.addEventListener('touchend',e=>{
+    if(!origin) return;
+    const dx=origin.clientX-e.changedTouches[0].clientX,dy=origin.clientY-e.changedTouches[0].clientY;
+    origin=undefined;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6) update(Math.sign(dx));
+  },{passive:true});
+  const full=document.querySelector<HTMLButtonElement>('[data-full]')!;
+  full.hidden=!document.fullscreenEnabled;
+  full.onclick=async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      document.getElementById('viewer-message')!.textContent='Full screen is unavailable in this browser.';
+    }
+  };
+  document.addEventListener('fullscreenchange',()=>{
+    const label=document.fullscreenElement?'Exit full screen':'Full screen';
+    full.querySelector('span')!.textContent=label;
+    full.setAttribute('aria-label',label);
+  });
+  update();
+  async function loadShopDesigns() {
+    const seen=new Set<string>();
+    let cursor:string|undefined;
+    try {
+      do {
+        const query=new URLSearchParams({limit:'16',sort:'name'});
+        if(cursor) query.set('cursor',cursor);
+        const response=await publicGet('products',query);
+        for(const d of response.data as PublicCard[]){
+          live.push({slug:'shop-'+d.public_id,name:d.name,collection:d.collection.name,category:d.category.name,
+            code:d.design_code,image:variants(d.primary_image).src,path:'/product/'+d.public_id,label:d.primary_image.label});
+        }
+        cursor=response.meta.next_cursor??undefined;
+        if(cursor && (seen.has(cursor)||seen.size>=40)) throw Error('Incomplete catalogue');
+        if(cursor) seen.add(cursor);
+      } while(cursor);
+    } catch {
+      document.getElementById('viewer-message')!.textContent='Some shop designs are unavailable. Showing the references we could load.';
+    }
+    update();
+  }
+  if(import.meta.env.PUBLIC_LIVE_CATALOGUE==='1'&&!document.body.dataset.demoMode) void loadShopDesigns();
+</script>

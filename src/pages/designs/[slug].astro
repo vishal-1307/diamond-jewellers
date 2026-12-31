@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DesignStrip from '../../components/DesignStrip.astro';
+import Icon from '../../components/ShopIcon.astro';
+import {designs,designId,designPath,designImage,type Design} from '../../lib/designs';
+import {waLink} from '../../lib/waLink';
+import {site} from '../../config/site';
+export function getStaticPaths(){return designs.map(d=>({params:{slug:d.slug},props:{d}}))}
+interface Props {d:Design}
+const {d}=Astro.props;
+const src=designImage(d),url=site.url+designPath(d);
+const message='Namaste Diamond Jewellers, I would like to discuss '+d.name+' ('+d.code+'), an illustrated design idea. '+url+' Could you confirm the options and availability?';
+const more=designs.filter(x=>x.slug!==d.slug).sort((a,b)=> Number(b.type===d.type)-Number(a.type===d.type)||Number(b.collection===d.collection)-Number(a.collection===d.collection)).slice(0,4);
+const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Design gallery',item:site.url+'/designs'},{'@type':'ListItem',position:2,name:d.name,item:url}]};
+const art={'@context':'https://schema.org','@type':'ImageObject',name:d.name,contentUrl:site.url+src,description:'AI illustration. '+d.description,digitalSourceType:'https://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'};
+---
+<BaseLayout title={d.name+' · '+d.collection+' design idea in Benipatti'} description={d.description+' See design '+d.code+'.'} ogImage={src} ogImageWidth={600} ogImageHeight={600} ogImageAlt={d.name+' · AI illustration'} jsonLd={[crumbs,art]}>
+  <section class="wrap detail">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/designs">Designs</a> / <a href={'/designs?filter='+d.type}>{d.type}</a> / {d.code}</nav>
+    <article class="product">
+      <a class="product-img" href={'/showroom?design='+d.slug}>
+        <img src={src} alt={d.name+' AI illustration'} width="600" height="600" fetchpriority="high"/>
+        <span><Icon name="full" size={17}/> View larger</span>
+      </a>
+      <div class="copy">
+        <p class="kicker">{d.collection} <i></i> {d.code}</p>
+        <h1>{d.name}</h1><p>{d.description}</p>
+        <p class="small"><a href="/catalogue-disclaimer">AI design reference</a><br/>Please confirm materials, size, price and availability with our shop.</p>
+        <div class="row">
+          <button class="btn whatsapp" data-enquire={d.slug} disabled><Icon name="whatsapp"/> Enquire on WhatsApp</button>
+          <button class="save icon" data-save={d.slug} data-id={designId(d)} data-name={d.name} data-image={src} aria-label={'Save '+d.name} aria-pressed="false"><Icon name="heart" size={20}/></button>
+        </div>
+        <div class="row">
+          <button class="line" data-share={d.slug} disabled><Icon name="share" size={17}/> Share or get QR</button>
+          <a class="line" href={import.meta.env.PUBLIC_DESIGN_REVIEW==='1'?'/contact#preview':'tel:'+site.phoneTel}><Icon name="phone" size={17}/> Call us</a>
+        </div>
+        <noscript><details><summary>Review enquiry</summary><p>{message}</p><a href={waLink(message)}>Continue to WhatsApp</a></details></noscript>
+      </div>
+    </article>
+  </section>
+  <DesignStrip heading="More design ideas" items={more}/>
+</BaseLayout>
+<script>
+  import {reviewEnquiry,shareDesign} from '../../scripts/shop-dialogs';
+  import {designs,designPath} from '../../lib/designs';
+  const button=document.querySelector<HTMLButtonElement>('[data-enquire]')!;
+  const d=designs.find(item=>item.slug===button.dataset.enquire)!;
+  button.onclick=()=>{
+    const href=new URL(designPath(d),location.origin).href;
+    reviewEnquiry('Namaste Diamond Jewellers, I’d like to discuss '+d.name+' ('+d.code+'). Could you confirm the options, price and availability?\n'+href);
+  };
+  const share=document.querySelector<HTMLButtonElement>('[data-share]')!;
+  share.onclick=()=>shareDesign(d.name,d.code,designPath(d));
+  // A detail page can paint before its module arrives on a slow connection.
+  share.disabled=false;
+  button.disabled=false;
+</script>

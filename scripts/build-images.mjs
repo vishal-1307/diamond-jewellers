@@ -1,96 +1,27 @@
-// Image pipeline: PNG -> WebP at two widths + 1200x630 OG JPGs.
-// Run via `npm run images` (also runs automatically before `npm run build`).
-
+// Typographic identity assets plus internally documented original AI editorial imagery.
 import sharp from 'sharp';
-import { mkdir, readdir, access } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
+import './build-lookbook.mjs';
+import { mkdir, rm, lstat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { imageMap, ogMap } from './image-map.mjs';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..');
-const SRC = path.join(root, 'public', 'assets');
-const OPT = path.join(root, 'public', 'assets', 'opt');
-const OG = path.join(root, 'public', 'og');
-const ICONS = path.join(root, 'public', 'icons');
-
-const WIDTHS = [400, 800];
-const HERO_WIDTHS = [800, 1600];
-const HERO_SLUGS = new Set(['hero-elegance', 'hero-bridal', 'hero-custom']);
-const WEBP_Q = 78;
-const OG_Q = 82;
-
-async function buildIcons() {
-  const logo = path.join(SRC, 'logo.png');
-  if (!existsSync(logo)) {
-    console.warn('  ! logo.png missing — skipping PWA icons');
-    return 0;
-  }
-  await mkdir(ICONS, { recursive: true });
-  const bg = { r: 253, g: 252, b: 249, alpha: 1 }; // cream
-  // Standard icons (logo contained on cream)
-  for (const size of [192, 512]) {
-    await sharp(logo)
-      .resize(size, size, { fit: 'contain', background: bg })
-      .png()
-      .toFile(path.join(ICONS, `icon-${size}.png`));
-  }
-  // Maskable: extra safe-zone padding so launchers don't clip it
-  await sharp(logo)
-    .resize(360, 360, { fit: 'contain', background: bg })
-    .extend({ top: 76, bottom: 76, left: 76, right: 76, background: bg })
-    .resize(512, 512)
-    .png()
-    .toFile(path.join(ICONS, 'icon-maskable-512.png'));
-  return 3;
+import path from 'node:path';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const publicRoot = path.join(root, 'public');
+// Only these pipeline-owned generated directories may be cleaned.
+const generated = ['assets/opt', 'og', 'icons', 'editorial'].map((dir) => path.resolve(publicRoot, dir));
+for (const directory of generated) {
+  if (!directory.startsWith(publicRoot + path.sep)) throw new Error('Unsafe generated path');
+  const info = await lstat(directory).catch(() => null);
+  if (info?.isSymbolicLink()) throw new Error('Refusing linked output directory');
+  await rm(directory, { recursive: true, force: true });
+  await mkdir(directory, { recursive: true });
 }
-
-async function main() {
-  await mkdir(OPT, { recursive: true });
-  await mkdir(OG, { recursive: true });
-
-  let made = 0;
-  let missing = 0;
-
-  for (const [srcName, slug] of Object.entries(imageMap)) {
-    const srcPath = path.join(SRC, srcName);
-    if (!existsSync(srcPath)) {
-      console.warn(`  ! missing source: ${srcName}`);
-      missing++;
-      continue;
-    }
-    const widths = HERO_SLUGS.has(slug) ? HERO_WIDTHS : WIDTHS;
-    for (const w of widths) {
-      const out = path.join(OPT, `${slug}-${w}.webp`);
-      await sharp(srcPath)
-        .resize({ width: w, withoutEnlargement: true })
-        .webp({ quality: WEBP_Q })
-        .toFile(out);
-      made++;
-    }
+const image = (width, height, size) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="#F7F1E7"/><g fill="#35251F" text-anchor="middle" font-family="Georgia,serif"><text x="50%" y="42%" font-size="${size}">DIAMOND</text><text x="50%" y="55%" font-size="${size}">JEWELLERS</text><text x="50%" y="70%" font-family="Arial,sans-serif" font-size="${size * .4}">A Legacy Since 1995</text></g></svg>`);
+await sharp(image(1200, 630, 68)).jpeg({ quality: 85 }).toFile(path.join(publicRoot, 'og/default.jpg'));
+for (const size of [192, 512]) await sharp(image(size, size, size * .09)).png().toFile(path.join(publicRoot, `icons/icon-${size}.png`));
+await sharp(image(512, 512, 42)).png().toFile(path.join(publicRoot, 'icons/icon-maskable-512.png'));
+for (const slug of ['gold-editorial','silver-editorial','devotional-editorial','gifts-editorial','detail-editorial-v2']) {
+  for (const width of [480,900,1536]) {
+    await sharp(path.join(root,`src/assets/editorial/${slug}.png`)).rotate().resize({width,withoutEnlargement:true}).webp({quality:82,effort:5}).toFile(path.join(publicRoot,`editorial/${slug}-${width}.webp`));
   }
-
-  for (const { src, out } of ogMap) {
-    const srcPath = path.join(SRC, src);
-    if (!existsSync(srcPath)) {
-      console.warn(`  ! missing OG source: ${src}`);
-      missing++;
-      continue;
-    }
-    await sharp(srcPath)
-      .resize({ width: 1200, height: 630, fit: 'cover', position: 'attention' })
-      .jpeg({ quality: OG_Q, mozjpeg: true })
-      .toFile(path.join(OG, `${out}.jpg`));
-    made++;
-  }
-
-  made += await buildIcons();
-
-  console.log(`\n  Image pipeline done: ${made} files written` + (missing ? `, ${missing} missing` : '') + '.');
 }
-
-main().catch((err) => {
-  console.error('Image pipeline failed:', err);
-  process.exit(1);
-});
+console.log('Generated four typographic identity assets and fifteen editorial WebP derivatives; zero inventory records.');

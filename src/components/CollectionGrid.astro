@@ -1,0 +1,9 @@
+---
+import CollectionCard from './CollectionCard.astro';
+import {editorialCollections} from '../config/collections';
+const Heading=Astro.props.primary?'h1':'h2';
+---
+<section id="collections" class="wrap collections">
+  <Heading id="collections-title" class="collections-title"><span>Our Collections</span></Heading>
+  <div class="categories">{editorialCollections.map(collection=><CollectionCard collection={collection}/>)}</div>
+</section>

@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SavedDesigns from '../components/islands/SavedDesigns';
+---
+<BaseLayout title="Saved Designs" description="Your device-local saved Diamond Jewellers design references." noindex>
+  <section class="wrap section saved-page">
+    <h1>Saved Designs</h1>
+    <p class="note">Your shortlist stays in this browser on this device. {import.meta.env.PUBLIC_LIVE_CATALOGUE==='1'?'Check each image for its source.':'All images are AI design references.'}</p>
+    <SavedDesigns client:only="react"/>
+    <noscript>Enable JavaScript and browser storage to view your saved designs.</noscript>
+  </section>
+</BaseLayout>

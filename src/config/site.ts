@@ -6,8 +6,9 @@
 export const site = {
   name: 'Diamond Jewellers',
   tagline: 'Elegance Redefined',
+  foundedYear: 1995,
   // Used for canonical URLs / OG absolute paths. Keep in sync with astro.config `site`.
-  url: 'https://diamond-jewellers.vercel.app',
+  url: import.meta.env.SITE || 'https://diamondjewellers.shop',
 
   // — Contact —
   // Business WhatsApp (primary enquiry channel)
@@ -33,6 +34,10 @@ export const site = {
     // Geo for LocalBusiness schema
     lat: 26.442886776834193,
     lng: 85.89947041143203,
+    // Opens turn-by-turn directions in Google Maps (app on phones).
+    directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=26.442886776834193,85.89947041143203&destination_place_id=ChIJUwWHzzpK7DkRGx8flIl7ibo',
+    // Google Business Profile — set to the "Read reviews" share link to show review CTAs.
+    reviewsUrl: '',
   },
 
   // — Hours — open every day 8 AM – 8 PM
@@ -47,7 +52,7 @@ export const site = {
   // Set a value to '' to hide that icon.
   social: {
     instagram: 'https://www.instagram.com/diamondjewellers__',
-    facebook: 'https://www.facebook.com/', // PLACEHOLDER — awaiting real URL
+    facebook: '', // set the real page URL to show the icon
   },
 } as const;
 

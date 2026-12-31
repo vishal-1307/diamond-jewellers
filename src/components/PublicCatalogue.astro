@@ -1,0 +1,7 @@
+---
+import CatalogueBrowser from './islands/CatalogueBrowser';
+import type {cataloguePage} from '../lib/server/catalogue-page';
+interface Props {scope?:string;state:Awaited<ReturnType<typeof cataloguePage>>}
+const {scope,state}=Astro.props;
+---
+<CatalogueBrowser initial={state.initial} initialMeta={state.meta} initialError={state.error} collections={state.collections} categories={state.categories} scope={scope} initialQuery={state.initialQuery} client:load/>

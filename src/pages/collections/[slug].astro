@@ -1,0 +1,45 @@
+---
+import DesignStrip from '../../components/DesignStrip.astro';
+import PublicCatalogue from '../../components/PublicCatalogue.astro';
+import {isDemo} from '../../lib/products';
+import {cataloguePage} from '../../lib/server/catalogue-page';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/ShopIcon.astro';
+import Invitation from '../../components/Invitation.astro';
+import {designs} from '../../lib/designs';
+import EmptyCatalogue from '../../components/EmptyCatalogue.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import {products} from '../../lib/products';
+import {editorialCollections} from '../../config/collections';
+import {waLink} from '../../lib/waLink';
+import BreadcrumbSchema from '../../components/BreadcrumbSchema.astro';
+export function getStaticPaths(){return editorialCollections.map(collection=>({params:{slug:collection.slug},props:{collection}}));}
+const c=Astro.props.collection??editorialCollections.find(c=>c.slug===Astro.params.slug);
+if(!c)Astro.response.status=404;
+const references=products.filter(p=>p.category===c?.value);
+const live=!!(process.env.CATALOGUE_API_BASE_URL||import.meta.env.CATALOGUE_API_BASE_URL);
+const state=live&&!isDemo&&c?await cataloguePage(Astro.url,c?.slug):null;
+if(!isDemo){Astro.response.headers.set('Cache-Control','no-store');if(state?.error){Astro.response.status=state.error.status;Astro.response.headers.set('X-Robots-Tag','noindex');if([429,503].includes(state.error.status))Astro.response.headers.set('Retry-After','60');}}
+
+---
+{!c?<BaseLayout title="Collection not found" description="Choose one of our four jewellery collections." noindex><section class="container-dj section"><h1>Another direction awaits.</h1><p>This collection could not be found.</p><a class="btn btn-primary" href="/collections">Explore collections</a></section></BaseLayout>:<BaseLayout title={`${c.label} | Diamond Jewellers`} description={`Explore ${c.label} inspiration and enquire with Diamond Jewellers in Benipatti. Editorial images are not verified shop inventory.`} noindex={Astro.url.search.length>0||!!state?.error}>
+ <BreadcrumbSchema label={c.label} slug={c.slug}/>
+ <section class="wrap category-intro" data-collection={c.slug}>
+   <div class="copy">
+     <a class="kicker" href="/collections">Our collections</a>
+     <h1>{c.title}</h1>
+     <p>{c.description}</p>
+     <a href={waLink('Namaste Diamond Jewellers, I would like to ask about your '+c.title+' collection. Could you tell me about the available designs?')}
+       target="_blank" rel="noopener noreferrer" class="btn whatsapp"><Icon name="whatsapp"/> Enquire on WhatsApp</a>
+   </div>
+   <img src={'/editorial/'+c.image+'-1536.webp'} alt={c.alt}/>
+ </section>
+ <nav class="wrap category-nav" aria-label="More collections">
+   {editorialCollections.map(v=><a href={'/collections/'+v.slug} aria-current={c.slug===v.slug?'page':undefined}>{v.short}</a>)}
+ </nav>
+ {(isDemo || state) && <section class="wrap section commerce" id="catalogue">
+   {!isDemo?(state?<PublicCatalogue scope={c.slug} state={state}/>:null):references.length>0?<><p class="catalogue-caption">{references.length} illustrative designs</p><div class="product-grid category-product-grid">{references.map(p=><ProductCard product={p}/>)}</div></>:<EmptyCatalogue collection={c.label}/>}
+ </section>}
+ {!isDemo && <DesignStrip heading={c.short+' Designs'} items={designs.filter(d=>d.collection===c.value)}/>}
+ <Invitation/>
+</BaseLayout>}

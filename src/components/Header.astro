@@ -1,108 +1,49 @@
 ---
-import Icon from './Icon.astro';
-import { site } from '../config/site';
-import { mainNav, isActive } from '../config/nav';
-import SearchIsland from './islands/SearchOverlay.tsx';
-
-const current = Astro.url.pathname;
+import Icon from './ShopIcon.astro';
+import {mainNav,isActive} from '../config/nav';
+import {editorialCollections} from '../config/collections';
+import {site} from '../config/site';
+import {generalEnquiry} from '../lib/waLink';
+const path=Astro.url.pathname;
+const [collections,...secondary]=mainNav;
 ---
-
-<header class="sticky top-0 z-50 border-b border-[var(--color-line)] bg-white/95 backdrop-blur">
-  <div class="container-dj flex h-14 items-center justify-between md:h-16">
-    <!-- Brand -->
-    <a href="/" class="flex items-center gap-2 font-[var(--font-heading)] text-lg font-bold md:text-xl">
-      <Icon name="diamond" size={24} class="text-[var(--color-gold)]" />
-      <span>{site.name}</span>
-    </a>
-
-    <!-- Desktop nav -->
-    <nav class="hidden items-center gap-6 md:flex">
-      {mainNav.map((item) => (
-        <a
-          href={item.href}
-          class:list={[
-            'text-[15px] font-medium transition-colors hover:text-[var(--color-gold)]',
-            isActive(current, item.href) ? 'text-[var(--color-gold)]' : 'text-[var(--color-muted)]',
-          ]}
-        >
-          {item.label}
-        </a>
-      ))}
+<a href="#main" class="skip">Skip to content</a>
+<header>
+  <div class="wide header-in">
+    <button class="icon menu" aria-label="Open menu" data-open="nav"><Icon name="menu" size={24}/></button>
+    <a class="brand" href="/" aria-label={site.name+' home'}><span>Diamond <small>Jewellers</small></span></a>
+    <nav class="desk-nav" aria-label="Main">
+      <div class="dropdown">
+        <a href={collections.href} aria-current={isActive(path,collections.href)||undefined}>{collections.label}</a>
+        <button aria-label="Show collections" aria-expanded="false" aria-controls="choices"><Icon name="down" size={14}/></button>
+        <div class="choices" id="choices" hidden>
+          {editorialCollections.map(c=><a href={'/collections/'+c.slug}>{c.title}</a>)}
+        </div>
+      </div>
+      {secondary.map(n=><a href={n.href} aria-current={isActive(path,n.href)||undefined}>{n.label}</a>)}
     </nav>
-
-    <!-- Actions -->
-    <div class="flex items-center gap-1">
-      <SearchIsland client:idle />
-      <a
-        href="/cart"
-        class="relative grid h-11 w-11 place-items-center text-[var(--color-muted)] hover:text-[var(--color-ink)]"
-        aria-label="Saved designs"
-      >
-        <Icon name="heart" size={22} />
-        <span
-          id="cart-count"
-          class="absolute right-1 top-1 hidden min-w-[18px] rounded-full bg-[var(--color-gold)] px-1 text-center text-[11px] font-semibold leading-[18px] text-white"
-        ></span>
-      </a>
-      <button
-        id="menu-toggle"
-        class="grid h-11 w-11 place-items-center text-[var(--color-ink)] md:hidden"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-      >
-        <Icon name="menu" size={24} />
-      </button>
+    <div class="actions">
+      <button class="icon" data-open="search" aria-label="Search designs"><Icon name="search" size={22}/></button>
+      <a href="/saved" class="icon saved" aria-label="Saved designs"><Icon name="heart" size={22}/><span hidden id="cart-count" data-count></span></a>
+      <a class="btn whatsapp" aria-label="Enquire on WhatsApp" href={generalEnquiry()} target="_blank" rel="noopener noreferrer">
+  <Icon name="whatsapp"/><span>Enquire</span>
+</a>
     </div>
   </div>
 </header>
-
-<!--
-  Mobile full-screen overlay — placed OUTSIDE <header> so it is not affected by
-  the header's backdrop-filter stacking context (which can make children look
-  transparent in some browsers).
--->
-<div
-  id="mobile-menu"
-  class="fixed inset-0 z-[60] hidden flex-col px-6 pt-5 md:hidden"
-  style="background-color: #fdfcf9;"
->
-  <div class="flex items-center justify-between">
-    <span class="flex items-center gap-2 font-[var(--font-heading)] text-lg font-bold">
-      <Icon name="diamond" size={22} class="text-[var(--color-gold)]" />
-      {site.name}
-    </span>
-    <button id="menu-close" class="grid h-11 w-11 place-items-center" aria-label="Close menu">
-      <Icon name="close" size={26} />
-    </button>
-  </div>
-  <nav class="mt-8 flex flex-col gap-1">
-    <a href="/" class="border-b border-[var(--color-line)] py-4 font-[var(--font-heading)] text-xl">Home</a>
-    {mainNav.map((item) => (
-      <a href={item.href} class="border-b border-[var(--color-line)] py-4 font-[var(--font-heading)] text-xl">
-        {item.label}
-      </a>
-    ))}
+<dialog id="nav" class="drawer" aria-label="Main menu">
+  <div class="panel-head"><a class="brand" href="/" aria-label={site.name+' home'}><span>Diamond <small>Jewellers</small></span></a><button class="icon" data-close aria-label="Close"><Icon name="close" size={23}/></button></div>
+  <nav>
+    {mainNav.map(n=><a href={n.href} aria-current={isActive(path,n.href)||undefined}>{n.label}</a>)}
+    <a href="/saved">Saved Designs</a>
+    <a href="/faq">FAQs</a>
   </nav>
-</div>
-
-<script>
-  const toggle = document.getElementById('menu-toggle');
-  const close = document.getElementById('menu-close');
-  const menu = document.getElementById('mobile-menu');
-  const open = () => {
-    menu?.classList.remove('hidden');
-    menu?.classList.add('flex');
-    toggle?.setAttribute('aria-expanded', 'true');
-    document.body.style.overflow = 'hidden';
-  };
-  const shut = () => {
-    menu?.classList.add('hidden');
-    menu?.classList.remove('flex');
-    toggle?.setAttribute('aria-expanded', 'false');
-    document.body.style.overflow = '';
-  };
-  toggle?.addEventListener('click', open);
-  close?.addEventListener('click', shut);
-  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', shut));
-</script>
+  <div class="drawer-info">
+    <a class="line" href="/showroom">Showroom mode <Icon name="full" size={16}/></a>
+    <button class="line" data-open="search">Ask the shop <Icon name="arrow" size={17}/></button>
+  </div>
+  <a class="btn whatsapp" aria-label="Enquire on WhatsApp" href={generalEnquiry()} target="_blank" rel="noopener noreferrer">
+  <Icon name="whatsapp"/><span>Enquire</span>
+</a>
+  <div class="drawer-info"><a href={import.meta.env.PUBLIC_DESIGN_REVIEW==='1'?'/contact#preview':'tel:'+site.phoneTel}>{site.phoneDisplay}</a><br/>Open daily, 8 am – 8 pm</div>
+</dialog>

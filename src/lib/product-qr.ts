@@ -1,0 +1,2 @@
+import qrcode from 'qrcode-generator';
+export function productQr(url:string){if(url.length>300||!/^https?:\/\//.test(url))throw new Error('Invalid QR input');const code=qrcode(0,'M');code.addData(url,'Byte');code.make();const size=code.getModuleCount();const modules=Array.from({length:size},(_,row)=>Array.from({length:size},(_,col)=>code.isDark(row,col)));const path=modules.flatMap((row,y)=>row.flatMap((dark,x)=>dark?[`M${x+4} ${y+4}h1v1h-1z`]:[])).join('');return{size:size+8,path,modules};}

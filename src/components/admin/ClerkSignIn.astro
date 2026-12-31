@@ -1,0 +1,21 @@
+---
+import {SignIn} from '@clerk/astro/components';
+---
+<div class="owner-sign-in">
+  <SignIn
+    routing="hash"
+    withSignUp={false}
+    transferable={false}
+    forceRedirectUrl="/admin/dashboard"
+    signUpUrl="/admin/unavailable"
+    appearance={{
+      variables: { colorPrimary: '#671729', fontFamily: 'var(--font-body)' },
+      elements: {
+        rootBox: { width: '100%' },
+        cardBox: { width: '100%', maxWidth: '100%' },
+        headerTitle: { fontFamily: 'var(--font-heading)', fontSize: '1.5rem', lineHeight: '1.15', fontWeight: '500' },
+        footerAction: { display: 'none' },
+      },
+    }}
+  />
+</div>

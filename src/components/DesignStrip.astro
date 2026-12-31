@@ -1,0 +1,12 @@
+---
+import IdeaTile from './IdeaTile.astro';
+import Icon from './ShopIcon.astro';
+import {designs,type Design} from '../lib/designs';
+interface Props {heading?:string; items?:Design[]}
+const {heading='Design Inspiration',items=[4,0,1,2].map(i=>designs[i])}=Astro.props;
+---
+<section class="wrap section border">
+  <div class="split"><h2>{heading}</h2><a href="/designs" class="line">All designs <Icon name="arrow"/></a></div>
+  <p class="note">AI illustrations for inspiration. <a href="/catalogue-disclaimer">Check availability and details</a> with the shop.</p>
+  <div class="designs">{items.map(d=><IdeaTile d={d}/>)}</div>
+</section>

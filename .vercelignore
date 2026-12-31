@@ -1,0 +1,13 @@
+DJ-Backend/
+demo/
+docs/
+dist/
+dist-demo/
+dist-review/
+node_modules/
+.astro/
+.env*
+*.log
+*.pem
+*.key
+*.zip

@@ -1,0 +1,17 @@
+---
+import Icon from './ShopIcon.astro';
+import {site} from '../config/site';
+const {about=false}=Astro.props;
+const Heading=about?'h1':'h2';
+---
+<section class="legacy">
+  <img src="/editorial/detail-editorial-v2-1536.webp" loading={about?'eager':'lazy'} alt="Gold bangles with an engraved floral pattern"/>
+  <div class="copy">
+    <p class="kicker">Our story</p>
+    <Heading>In Benipatti<br/><em>since {site.foundedYear}.</em></Heading>
+    <p>Diamond Jewellers is our family jewellery shop at Vidyapati Chowk, in the Madhubani district of Bihar.</p>
+    <p>Bring us a photograph or a piece you love. Over the counter, we can talk through the details you’d like to keep or change.</p>
+    {about?<a href="/contact" class="btn ivory">Plan your visit <Icon name="arrow"/></a>
+      :<a href="/about" class="line">Our story <Icon name="arrow"/></a>}
+  </div>
+</section>

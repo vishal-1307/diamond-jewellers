@@ -1,43 +1,116 @@
 ---
+import {isDemo} from '../lib/products';
 import { site } from '../config/site';
+import { serializeJsonLd } from '../lib/serialize';
 
 interface Props {
   title: string;
   description: string;
-  /** Path to OG image under /og/ or absolute URL. Defaults to /og/default.jpg */
+  /** Path to an OG image under /og/, or an absolute URL. Defaults to /og/default.jpg */
   ogImage?: string;
-  /** JSON-LD object(s) to embed. */
+  ogImageWidth?:number;ogImageHeight?:number;
+  /** Alt text for the OG image. */
+  ogImageAlt?: string;
+  /** Page-specific JSON-LD. A WebSite + JewelryStore graph is always included. */
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** `product` pages use og:type=product. */
+  ogType?: 'website' | 'article' | 'product';
+  noindex?: boolean;
 }
 
-const { title, description, ogImage = '/og/default.jpg', jsonLd } = Astro.props;
+const { title, description, ogImage = '/og/default.jpg', ogImageAlt,ogImageWidth=1200,ogImageHeight=630, jsonLd, ogType = 'website', noindex = false } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, site.url).href;
+// Normalise: no trailing slash (matches vercel.json), no ".html" (build.format: 'file').
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+const canonical = new URL(path, site.url).href;
 const ogAbsolute = ogImage.startsWith('http') ? ogImage : new URL(ogImage, site.url).href;
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
-const ldArray = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const pageLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const dailyHours = /^Mo-Su (\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(site.hours.schema);
+const imageAlt = ogImageAlt ?? `${site.name} — A Legacy Since ${site.foundedYear}`;
+
+// Site-wide graph: lets search engines connect every page to the one business,
+// The catalogue search remains accessible; no unsupported search-result feature is promised.
+const siteLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${site.url}/#website`,
+      url: `${site.url}/`,
+      name: site.name,
+      inLanguage: 'en-IN',
+      publisher: { '@id': `${site.url}/#business` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: { '@type': 'EntryPoint', urlTemplate: `${site.url}/collections?q={search_term_string}` },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'JewelryStore',
+      '@id': `${site.url}/#business`,
+      name: site.name,
+      description: `Family jewellery shop at Vidyapati Chowk in ${site.address.locality}, Madhubani, Bihar, established in ${site.foundedYear}.`,
+      url: `${site.url}/`,
+      telephone: site.phoneTel,
+      email: site.email,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'Jewellery enquiries',
+        telephone: site.phone2Tel,
+        url: `${site.url}/contact`,
+      },
+      foundingDate: String(site.foundedYear),
+      openingHours: site.hours.schema,
+      openingHoursSpecification: dailyHours ? [{
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        opens: dailyHours[1],
+        closes: dailyHours[2],
+      }] : undefined,
+      hasMap: site.address.directionsUrl,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: site.address.line1,
+        addressLocality: site.address.locality,
+        addressRegion: site.address.region,
+        postalCode: site.address.postalCode,
+        addressCountry: site.address.country,
+      },
+      geo: { '@type': 'GeoCoordinates', latitude: site.address.lat, longitude: site.address.lng },
+    },
+  ],
+};
 ---
 
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonical} />
+{noindex ? <meta name="robots" content={isDemo || import.meta.env.PUBLIC_DESIGN_REVIEW === '1' ? "noindex, nofollow" : "noindex, follow"} /> : <link rel="canonical" href={canonical} />}
 
 <!-- Open Graph -->
-<meta property="og:type" content="website" />
+<meta property="og:type" content={ogType} />
 <meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content="en_IN" />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={canonical} />
+{!isDemo && <meta property="og:url" content={canonical} />}
 <meta property="og:image" content={ogAbsolute} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content={String(ogImageWidth)} />
+<meta property="og:image:height" content={String(ogImageHeight)} />
+<meta property="og:image:alt" content={imageAlt} />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogAbsolute} />
+<meta name="twitter:image:alt" content={imageAlt} />
 
-{ldArray.map((ld) => (
-  <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+<meta name="geo.region" content="IN-BR" />
+<meta name="geo.placename" content={site.address.locality} />
+
+{!isDemo && <script type="application/ld+json" set:html={serializeJsonLd(siteLd)} />}
+{(!isDemo ? pageLd : []).map((ld) => (
+  <script type="application/ld+json" set:html={serializeJsonLd(ld)} />
 ))}

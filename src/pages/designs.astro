@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import IdeaTile from '../components/IdeaTile.astro';
+import Icon from '../components/ShopIcon.astro';
+import DesignFilters from '../components/DesignFilters.astro';
+import NoMatches from '../components/NoMatches.astro';
+import Invitation from '../components/Invitation.astro';
+import {designs,designPath} from '../lib/designs';
+import {site} from '../config/site';
+const list={
+  '@context':'https://schema.org','@type':'ItemList',name:'Illustrated jewellery design ideas',
+  itemListElement:designs.map((d,i)=>({'@type':'ListItem',position:i+1,url:site.url+designPath(d),name:d.name}))
+};
+---
+<BaseLayout title="Silver & gold jewellery design ideas in Benipatti" description="Compare silver chains, bichhiya, payal, rings and gold jewellery illustrations. Save a design code to discuss with Diamond Jewellers in Benipatti." jsonLd={list}>
+  <section class="wrap section gallery">
+    <div class="split">
+      <h1>Design Gallery</h1>
+      <a class="line" data-showroom href="/showroom"><Icon name="book" size={19}/> Showroom mode</a>
+    </div>
+    <p class="note">AI illustrations for inspiration. <a href="/catalogue-disclaimer">Check availability and details</a> with the shop.</p>
+    <DesignFilters/>
+    <div class="tabs">
+      <div>{['All','Gold','Silver','Payal','Rings','Earrings','Bichhiya','Chains'].map(f=><button data-filter={f}>{f}</button>)}</div>
+      <span class="small" data-total role="status">{designs.length} designs</span>
+    </div>
+    <div class="designs">{designs.map((d,i)=><IdeaTile d={d} eager={i<4}/>)}</div>
+    <NoMatches/>
+  </section>
+  <Invitation/>
+</BaseLayout>
+<script>
+  import {designs,filters,matchesDesign} from '../lib/designs';
+  const input=document.querySelector<HTMLInputElement>('.filter-bar input')!;
+  const select=document.querySelector<HTMLSelectElement>('.filter-bar select')!;
+  const tiles=[...document.querySelectorAll<HTMLElement>('.tile')];
+  const tabs=[...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const grid=document.querySelector<HTMLElement>('.designs')!;
+
+  function update() {
+    const q=input.value.trim();
+    const filter=select.value;
+    const shown=new Set(designs.filter(d=>matchesDesign(d,q,filter)).map(d=>d.slug));
+    tiles.forEach(tile=>tile.hidden=!shown.has(tile.dataset.slug!));
+    document.querySelector('[data-total]')!.textContent=shown.size+(shown.size===1?' design':' designs');
+    document.querySelector<HTMLElement>('[data-empty]')!.hidden=shown.size!==0;
+    for (const tab of tabs) {
+      tab.setAttribute('aria-pressed',String(tab.dataset.filter===filter));
+      if(tab.dataset.filter!==filter) continue;
+      const rail=tab.parentElement!;
+      const x=tab.getBoundingClientRect().left-rail.getBoundingClientRect().left;
+      if(x<0||x+tab.offsetWidth>rail.clientWidth-10) rail.scrollLeft+=x-20;
+    }
+    const params=new URLSearchParams();
+    if(q) params.set('q',q);
+    if(filter!=='All') params.set('filter',filter);
+    const suffix=params.size?'?'+params:'';
+    document.querySelector<HTMLAnchorElement>('[data-showroom]')!.href='/showroom'+suffix;
+    history.replaceState(null,'','/designs'+suffix+location.hash);
+  }
+
+  function init() {
+    const p=new URLSearchParams(location.search);
+    const group=p.get('filter')??'All';
+    input.value=(p.get('q')??'').slice(0,100);
+    select.value=filters.includes(group)?group:'All';
+    update();
+  }
+  function selectFilter(filter:string) {
+    select.value=filter;
+    update();
+    if(matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      grid.animate([{opacity:.65,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'});
+    }
+  }
+  input.oninput=update;
+  select.onchange=()=>selectFilter(select.value);
+  tabs.forEach(tab=>tab.onclick=()=>selectFilter(tab.dataset.filter!));
+  document.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach(button=>button.onclick=()=>{
+    input.value='';
+    select.value='All';
+    update();
+    input.focus();
+  });
+  window.addEventListener('pageshow',init);
+  init();
+</script>

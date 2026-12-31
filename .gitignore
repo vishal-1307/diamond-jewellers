@@ -9,9 +9,34 @@ dist/
 public/assets/opt/
 public/og/
 public/icons/
+public/editorial/
+public/designs-art/
 
 # env & logs
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+.npm/
 *.log
 .DS_Store
 desktop.ini
+
+# backend is its own git repo (vishal-1307/dj-backend)
+DJ-Backend/
+
+# Explicit local demo output
+dist-demo/
+
+# Local Stage3 parallel preview caches
+.astro-stage3-*/
+.vercel/
+dist-review/
+
+# Local-only test imagery and archived migration evidence
+demo/
+docs/
+*.pfx
+*.p12
+*.zip

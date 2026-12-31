@@ -3,26 +3,63 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "node scripts/build-images.mjs && astro build",
     "build:site": "astro build",
+    "build:review": "npm run images && astro build --config astro.review.config.mjs",
     "images": "node scripts/build-images.mjs",
-    "preview": "astro preview",
-    "astro": "astro"
+    "preview": "node scripts/preview-site.mjs",
+    "verify:launch": "node scripts/verify-launch.mjs",
+    "astro": "astro",
+    "check": "astro check",
+    "test": "node --test tests/*.test.mjs",
+    "test:demo": "node --test tests/local-demo.mjs",
+    "build:demo": "node scripts/build-demo.mjs",
+    "preview:demo": "node scripts/preview-demo.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "^4.2.0",
-    "@astrojs/sitemap": "^3.2.1",
-    "astro": "^5.5.0",
+    "@astrojs/react": "7.1.11",
+    "@astrojs/sitemap": "3.7.8",
+    "@astrojs/vercel": "11.0.22",
+    "@clerk/astro": "4.2.1",
+    "astro": "7.5.5",
+    "fflate": "0.8.4",
+    "qrcode-generator": "2.0.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.0.0",
+    "@astrojs/check": "0.9.12",
+    "@tailwindcss/vite": "4.3.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "sharp": "^0.34.0",
-    "tailwindcss": "^4.0.0"
+    "jsqr": "1.4.0",
+    "sharp": "0.35.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "@vercel/routing-utils": {
+      "path-to-regexp": "6.3.0"
+    },
+    "@vercel/nft": {
+      "glob": "15.0.20"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.2.3"
+    },
+    "svgo": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    },
+    "@astrojs/astro2tsx": {
+      "@napi-rs/wasm-runtime": {
+        "@emnapi/runtime": "1.11.3"
+      }
+    }
   }
 }

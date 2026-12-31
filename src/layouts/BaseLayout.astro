@@ -1,76 +1,67 @@
 ---
-import '../styles/global.css';
+import '../styles/storefront.css';
+import '../styles/storefront-responsive.css';
+import '../styles/shop-features.css';
+import '../styles/shop-catalogue.css';
+import ShopGuide from '../components/ShopGuide.astro';
+import {isDemo,DEMO_DISCLAIMER} from '../lib/products';
 import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import BottomNav from '../components/BottomNav.astro';
-import Banner from '../components/Banner.astro';
-import Icon from '../components/Icon.astro';
-import ChatWidget from '../components/islands/ChatWidget.tsx';
-import RateWidget from '../components/islands/RateWidget.tsx';
-import { generalEnquiry } from '../lib/waLink';
+
 
 interface Props {
   title: string;
   description: string;
   ogImage?: string;
+  ogImageWidth?:number;ogImageHeight?:number;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  ogImageAlt?: string;
+  ogType?: 'website' | 'article' | 'product';
+  noindex?: boolean;
+  /** Page has its own fixed mobile CTA bar: hide floating buttons on mobile. */
+  stickyCta?: boolean;
 }
-const { title, description, ogImage, jsonLd } = Astro.props;
+const review = import.meta.env.PUBLIC_DESIGN_REVIEW === '1';
+const viewer = Astro.url.pathname.replace(/\/$/, "") === "/showroom";
+const { title, description, ogImage, ogImageWidth,ogImageHeight,ogImageAlt, ogType, jsonLd, noindex, stickyCta = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#b7860b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    {review && <meta name="format-detection" content="telephone=no,email=no"/>}
+    <meta name="theme-color" content="#fffbf5" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    {!isDemo && <link rel="sitemap" href="/sitemap-index.xml" />}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" href="/fonts/dm.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/serif.woff2" as="font" type="font/woff2" crossorigin />
 
-    <SEO title={title} description={description} ogImage={ogImage} jsonLd={jsonLd} />
+
+    <SEO title={title} description={description} ogImage={ogImage} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} ogImageAlt={ogImageAlt} ogType={ogType} jsonLd={jsonLd} noindex={review || noindex || isDemo || !!process.env.CATALOGUE_TEST_MEDIA_ORIGIN} />
   </head>
-  <body class="min-h-dvh">
-    <Banner />
-    <Header />
-    <RateWidget client:visible />
+  <body data-demo-mode={isDemo ? "true" : undefined} class="min-h-dvh" data-sticky-cta={stickyCta ? "" : undefined}>
+    {review && !viewer && <aside class="review-strip">Design preview · Enquiries stay on this device</aside>}
+    {!viewer && <Header/>}
+    {isDemo && <aside class="demo-notice" aria-label="Local demonstration"><strong>Local design demonstration</strong><span>{DEMO_DISCLAIMER}</span></aside>}
 
-    <main class="pb-20 md:pb-0">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 
-    <Footer />
-    <BottomNav />
-
-    <!-- Floating WhatsApp button — right side, clears bottom nav on mobile -->
-    <a
-      href={generalEnquiry()}
-      target="_blank"
-      rel="noopener"
-      aria-label="Chat on WhatsApp"
-      class="fixed right-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[var(--color-whatsapp)] text-white shadow-lg"
-      style="bottom: calc(env(safe-area-inset-bottom, 0px) + 80px)"
-    >
-      <Icon name="chat" size={28} />
-    </a>
-
-    <!-- ChatWidget launcher sits on the left, same height -->
-    <ChatWidget client:idle />
-
+    {!viewer && <Footer/>}
+    <ShopGuide/>
     <script>
       import '../scripts/saved-ui.ts';
+      import '../scripts/reveal.ts';
 
       // Register service worker (PWA)
-      if ('serviceWorker' in navigator) {
+      if (import.meta.env.PROD && document.body.dataset.demoMode !== 'true' && 'serviceWorker' in navigator) {
         window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
       }
     </script>

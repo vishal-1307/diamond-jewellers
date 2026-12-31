@@ -1,0 +1,13 @@
+/* Features from the Astro catalogue that extend the supplied storefront. */
+.saved-page [data-enquire-saved], .compare-designs {margin-top: 44px}
+.pick-design, .saved-alert {display:flex;align-items:center;gap:8px;min-height:44px;color:var(--muted)}
+.pick-design {font-size:14px;cursor:pointer}
+.pick-design input {accent-color:var(--red);width:18px;height:18px}
+.saved-unavailable {padding:60px 10px;background:var(--tint)}
+.compare-designs>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:18px;margin-top:24px}
+.compare-designs img {width:100%;max-width:300px;border-radius:var(--radius);aspect-ratio:1;margin-bottom:10px}
+.compare-designs p {font-size:14px;color:var(--muted)}
+.enquiry [role=alert] {color:var(--red);margin-top:16px}
+.text-link {text-decoration:underline;text-underline-offset:.22em}
+.demo-notice {padding:12px var(--gutter);background:var(--tint);display:flex;flex-wrap:wrap;gap:1em;font-size:14px}
+.container-dj {margin-inline:var(--gutter)}

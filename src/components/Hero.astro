@@ -1,0 +1,26 @@
+---
+import {campaign} from '../config/campaign';
+import {site} from '../config/site';
+---
+<section aria-label="Jewellery highlights" aria-roledescription="carousel" class="hero">
+  <div class="frames">
+    {campaign.map((slide,i)=>(
+      <div class={'frame frame-'+i} data-label={slide.label} data-url={slide.href} inert={i!==0} aria-hidden={i!==0?'true':undefined}>
+        <img src={i===0?slide.image:undefined} data-src={i?slide.image:undefined}
+          alt={slide.alt+' · AI illustration'} fetchpriority={i===0?'high':undefined}/>
+      </div>
+    ))}
+  </div>
+  <div class="hero-copy">
+    <p class="kicker">{site.address.locality}, {site.address.region} <i></i> Since {site.foundedYear}</p>
+    <h1>{campaign.map((slide,i)=>(
+      <span inert={i!==0} aria-hidden={i!==0?'true':undefined}>{slide.first}<br/><em>{slide.last}</em></span>
+    ))}</h1>
+    <a class="btn ivory explore" href={campaign[0].href}>{campaign[0].label}</a>
+  </div>
+</section>
+<script>
+  import {initCampaign} from '../scripts/campaign';
+  const hero=document.querySelector<HTMLElement>('.hero');
+  if(hero) initCampaign(hero);
+</script>

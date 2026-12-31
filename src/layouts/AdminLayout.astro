@@ -1,0 +1,15 @@
+---
+import '../styles/global.css';
+import '../styles/admin.css';
+interface Props{title:string;role?:string;privateArea?:boolean;}
+const {title,role,privateArea=false}=Astro.props;
+const links=[['dashboard','Overview'],['products','Designs'],['media','Images'],...(role==='OWNER'?[['categories','Categories'],['featured','Featured'],['audit','Audit history']]:[]),['settings','Access & settings']];
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/><meta name="robots" content="noindex, nofollow, noarchive"/><meta name="referrer" content="no-referrer"/><title>{title} | Diamond Jewellers owner area</title><link rel="icon" href="/favicon.svg"/><link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin/><link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin/></head>
+<body class="owner-body"><a class="owner-skip" href="#owner-main">Skip to owner content</a><header class="owner-header"><a class="owner-wordmark" href="/admin/dashboard">DIAMOND JEWELLERS</a><span>Private owner area{role?' · '+(role==='OWNER'?'Owner':'Editor'):''}</span><a class="owner-public" href="/" target="_blank" rel="noopener">View website</a></header><div class:list={['owner-shell',{'owner-shell-private':privateArea}]}>
+{privateArea&&<nav class="owner-navigation" aria-label="Owner navigation">{links.map(([path,label])=><a href={'/admin/'+path} aria-current={Astro.url.pathname.startsWith('/admin/'+path)?'page':undefined}>{label}</a>)}</nav>}
+<main id="owner-main" class="owner-main"><slot/></main></div>
+<script>
+  addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
+  addEventListener('owner-session-expired',()=>{document.querySelector('#owner-main')?.replaceChildren();location.assign('/admin/login?expired=1');});
+</script></body></html>

@@ -1,0 +1,14 @@
+---
+import Icon from './ShopIcon.astro';
+import {filters} from '../lib/designs';
+---
+<div class="filter-bar">
+  <label class="finder"><Icon name="search" size={19}/><input type="search" name="q" aria-label="Search designs" placeholder="Name or design code" maxlength="100"/></label>
+  <label class="filter">
+    <select name="filter" aria-label="Filter designs">
+      {filters.map(f=><option value={f}>{f==='All'?'All designs':f}</option>)}
+    </select>
+    <Icon name="down" size={16}/>
+  </label>
+  <button type="button" class="line" data-reset>Reset</button>
+</div>

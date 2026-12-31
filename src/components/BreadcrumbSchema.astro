@@ -1,0 +1,8 @@
+---
+import {site} from '../config/site';
+import {isDemo} from '../lib/products';
+import {serializeJsonLd} from '../lib/serialize';
+const {label,slug}=Astro.props;
+const data={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Home',item:site.url+'/'},{'@type':'ListItem',position:2,name:'Collections',item:site.url+'/collections'},{'@type':'ListItem',position:3,name:label,item:site.url+'/collections/'+slug}]};
+---
+{!isDemo && <script type="application/ld+json" set:html={serializeJsonLd(data)}/>}

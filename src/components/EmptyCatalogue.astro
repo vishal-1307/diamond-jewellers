@@ -1,0 +1,12 @@
+---
+import { waLink } from '../lib/waLink';
+import { CATALOGUE_DISCLAIMER } from '../lib/products';
+interface Props { collection?:string; }
+const {collection}=Astro.props;
+---
+<div class="catalogue-empty">
+  <div><p class="section-label">Our online catalogue</p><h2>Designs are being reviewed</h2></div>
+  <div><p>There are no reviewed designs to show online yet. Tell us what you have in mind, and ask the shop about availability and final details.</p>
+  <a class="text-link" href={waLink(`Hi Diamond Jewellers, I would like to discuss ${collection ? collection+' designs' : 'a jewellery design'}. Please help me confirm availability and final specifications.`)} target="_blank" rel="noopener">Enquire on WhatsApp</a></div>
+</div>
+<p class="catalogue-disclaimer">{CATALOGUE_DISCLAIMER}</p>

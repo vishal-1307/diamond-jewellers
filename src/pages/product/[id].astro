@@ -1,113 +1,22 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductShare from '../../components/islands/ProductShare';
+import ProductGallery from '../../components/islands/ProductGallery';
+import ProductEnquiry from '../../components/islands/ProductEnquiry';
 import ProductCard from '../../components/ProductCard.astro';
-import Icon from '../../components/Icon.astro';
-import { products, getById, similarTo } from '../../lib/products';
-import { imgFull, imgSrcset } from '../../lib/img';
-import { productEnquiry } from '../../lib/waLink';
-import { site } from '../../config/site';
-
-export function getStaticPaths() {
-  return products.map((p) => ({ params: { id: p.id } }));
-}
-
-const { id } = Astro.params;
-const product = getById(id!)!;
-const similar = similarTo(product, 4);
-const stars = '★'.repeat(Math.round(product.rating)) + '☆'.repeat(5 - Math.round(product.rating));
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Product',
-  name: product.name,
-  image: `${site.url}${imgFull(product.image)}`,
-  description: product.description,
-  category: `${product.category} ${product.type}`,
-  brand: { '@type': 'Brand', name: site.name },
-  ...(product.weight ? { weight: product.weight } : {}),
-};
+import {products,getById,imagesFor,similarTo,DEMO_DISCLAIMER,isDemo} from '../../lib/products';
+import {catalogueGet,CatalogueFailure} from '../../lib/server/catalogue';
+import {asProduct,variants,publicIdPattern,type PublicDetail} from '../../lib/catalogue-contract';
+import {editorialCollections} from '../../config/collections';
+import {site} from '../../config/site';
+export function getStaticPaths(){return products.map(p=>({params:{id:p.id}}));}
+let detail:PublicDetail|undefined,product=isDemo?getById(Astro.params.id!):undefined,error:{status:number;code:string}|null=null,related=product?similarTo(product):[];
+if(!isDemo){Astro.response.headers.set('Cache-Control','no-store');try{if(!publicIdPattern.test(Astro.params.id??''))throw new CatalogueFailure(404,'NOT_FOUND');detail=(await catalogueGet('products/'+Astro.params.id)).data;product={...asProduct(detail!),description:detail!.description};try{related=(await catalogueGet('products/'+Astro.params.id+'/similar')).data.map(asProduct);}catch{related=detail!.similar.map(asProduct);}}catch(e){const f=e instanceof CatalogueFailure?e:new CatalogueFailure(503,'SERVICE_UNAVAILABLE');error={status:f.status,code:f.code};Astro.response.status=f.status;if([429,503].includes(f.status))Astro.response.headers.set('Retry-After','60');}}
+if(!product&&!error){error={status:404,code:'NOT_FOUND'};Astro.response.status=404;}
+const collection=editorialCollections.find(c=>c.value===product?.category);
+const publicUrl=new URL('/product/'+Astro.params.id,site.url).href;
+const jsonLd=detail?{'@context':'https://schema.org','@type':'Product','@id':publicUrl+'#design',url:publicUrl,name:detail.name,description:detail.description,sku:detail.design_code,category:detail.category.name,image:detail.images.map(i=>variants(i).src)}:undefined;
 ---
-
-<BaseLayout title={product.name} description={product.description || `${product.name} — ${product.category} ${product.type} from Diamond Jewellers.`} jsonLd={jsonLd}>
-  <div class="container-dj section">
-    <!-- Breadcrumb -->
-    <nav class="mb-4 text-sm text-[var(--color-muted)]">
-      <a href="/" class="hover:text-[var(--color-gold)]">Home</a> ·
-      <a href="/collections" class="hover:text-[var(--color-gold)]">Collections</a> ·
-      <span>{product.name}</span>
-    </nav>
-
-    <div class="grid gap-8 md:grid-cols-2">
-      <!-- Image -->
-      <div id="zoom-wrap" class="relative overflow-hidden rounded-xl border border-[var(--color-line)] bg-[var(--color-sand)]">
-        <img
-          id="zoom-img"
-          src={imgFull(product.image)}
-          srcset={imgSrcset(product.image)}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          alt={product.name}
-          width={800}
-          height={800}
-          fetchpriority="high"
-          class="w-full cursor-zoom-in object-cover transition-transform duration-300"
-        />
-      </div>
-
-      <!-- Details -->
-      <div>
-        <p class="text-xs uppercase tracking-wider text-[var(--color-muted)]">{product.category} · {product.type}</p>
-        <h1 class="mt-1 font-[var(--font-heading)] text-[var(--text-h1)]">{product.name}</h1>
-        <p class="mt-2 text-[var(--color-gold)]">{stars} <span class="text-sm text-[var(--color-muted)]">({product.rating})</span></p>
-
-        <ul class="mt-5 space-y-2 text-sm text-[var(--color-muted)]">
-          <li><strong class="text-[var(--color-ink)]">Category:</strong> {product.category}</li>
-          <li><strong class="text-[var(--color-ink)]">Type:</strong> {product.type}</li>
-          {product.weight && <li><strong class="text-[var(--color-ink)]">Weight:</strong> {product.weight}</li>}
-          {product.purity && <li><strong class="text-[var(--color-ink)]">Purity:</strong> {product.purity}</li>}
-        </ul>
-
-        <p class="mt-5 leading-relaxed text-[var(--color-ink)]">{product.description}</p>
-
-        <!-- Desktop CTA -->
-        <div class="mt-6 hidden gap-3 md:flex">
-          <a href={productEnquiry(product.name)} target="_blank" rel="noopener" class="btn btn-whatsapp flex-1">
-            <Icon name="chat" size={18} /> Enquire on WhatsApp
-          </a>
-          <a href="/custom" class="btn btn-secondary flex-1">Customise</a>
-        </div>
-
-        <div class="mt-6 rounded-xl bg-[var(--color-sand)] p-4 text-sm text-[var(--color-muted)]">
-          <p><strong class="text-[var(--color-ink)]">Care:</strong> Avoid chemicals, store separately, clean with a soft cloth. Free lifetime polishing on select pieces.</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Similar -->
-    {similar.length > 0 && (
-      <section class="mt-14">
-        <h2 class="section-title">You May Also Like</h2>
-        <div class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
-          {similar.map((p) => <ProductCard product={p} />)}
-        </div>
-      </section>
-    )}
-  </div>
-
-  <!-- Sticky mobile enquire bar -->
-  <div class="bottom-safe fixed inset-x-0 bottom-16 z-30 flex items-center gap-3 border-t border-[var(--color-line)] bg-white/95 px-4 py-2 backdrop-blur md:hidden">
-    <span class="flex-1 truncate text-sm font-medium">{product.name}</span>
-    <a href={productEnquiry(product.name)} target="_blank" rel="noopener" class="btn btn-whatsapp shrink-0 text-sm">
-      <Icon name="chat" size={16} /> Enquire
-    </a>
-  </div>
+<BaseLayout title={(detail?.seo_title||product?.name)??(error?.status===404?'Design not found':'Catalogue temporarily unavailable')} description={(detail?.seo_description||product?.description)??'Find a design or contact Diamond Jewellers in Benipatti.'} noindex={isDemo||!!error} ogType={product?'product':'website'} ogImage={detail?variants(detail.primary_image).src:undefined} ogImageAlt={detail?.primary_image.alt} ogImageWidth={detail?.primary_image.width} ogImageHeight={detail?.primary_image.height} jsonLd={jsonLd?[jsonLd,{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Collections',item:site.url+'/collections'},{'@type':'ListItem',position:2,name:collection!.label,item:site.url+'/collections/'+collection!.slug},{'@type':'ListItem',position:3,name:product!.name,item:publicUrl}]}]:undefined}>
+{product&&collection?<><section class="container-dj product-detail"><p class="breadcrumbs"><a href="/collections">Collections</a> / <a href={'/collections/'+collection.slug}>{collection.short}</a> / {detail?.category.name??'Design reference'}</p><div class="product-layout"><ProductGallery images={detail?detail.images.map(i=>variants(i).src):imagesFor(product)} approvedImages={detail?.images} primaryAssetId={detail?.primary_image.asset_id} name={product.name} client:load/><div class="product-details"><p class="section-label">{collection.label}</p><p class="product-code">{product.code}</p><h1>{product.name}</h1><ProductEnquiry name={product.name} code={product.code} url={isDemo?'/product/'+product.id:publicUrl} demo={isDemo} client:load/><p class="product-description">{product.description}</p>{detail?.specifications.length!>0&&<dl class="product-specifications">{detail!.specifications.map(s=><div><dt>{s.label}</dt><dd>{String(s.value)}{s.unit?' '+s.unit:''}</dd></div>)}</dl>}{detail&&<p class="product-availability">{{AVAILABLE:'Available — please confirm with the shop.',ENQUIRE:'Please enquire about availability.',CURRENTLY_UNAVAILABLE:'Currently unavailable. You may discuss a similar design.'}[detail.availability]}</p>}<p class="product-disclaimer">{detail?.disclaimer??DEMO_DISCLAIMER}</p><div class="product-actions"><button type="button" class="btn btn-secondary" data-save data-id={product.id} data-name={product.name} data-image={product.image} aria-pressed="false">Save design reference</button></div><ProductShare url={isDemo?'/product/'+product.id:publicUrl} name={product.name} demo={isDemo} client:load/><a class="text-link" href={'/collections/'+collection.slug}>Explore {collection.short} →</a></div></div></section>{related.length>0&&<section class="container-dj product-related" aria-labelledby="related-title"><div class="section-heading"><h2 id="related-title">Similar designs</h2></div><div class="product-grid">{related.map(p=><ProductCard product={p}/>)}</div></section>}</>:<section class="container-dj section catalogue-state"><h1>{error?.status===404?'This design is unavailable.':'The catalogue is temporarily unavailable.'}</h1><p>{error?.status===404?'It may no longer be published. Explore our collections or speak with us.':'We could not check this design. Please retry; this does not mean the design has been removed.'}</p>{error?.status!==404&&<a href={Astro.url.pathname} class="btn btn-secondary">Retry</a>}<a href="/collections" class="btn btn-primary">Explore collections</a><a class="text-link" href="/contact">Contact the shop</a></section>}
 </BaseLayout>
-
-<script>
-  // Tap / click to zoom the product image.
-  const img = document.getElementById('zoom-img');
-  img?.addEventListener('click', () => {
-    const zoomed = img.classList.toggle('scale-[1.8]');
-    img.classList.toggle('cursor-zoom-out', zoomed);
-    img.classList.toggle('cursor-zoom-in', !zoomed);
-  });
-</script>

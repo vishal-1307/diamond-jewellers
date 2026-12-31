@@ -1,0 +1,12 @@
+---
+import Icon from './ShopIcon.astro';
+import {editorialSrcset} from '../config/campaign';
+import type {EditorialCollection} from '../config/collections';
+interface Props {collection:EditorialCollection}
+const {collection:c}=Astro.props;
+---
+<a href={'/collections/'+c.slug}>
+  <img src={'/editorial/'+c.image+'-900.webp'} srcset={editorialSrcset(c.image)}
+    sizes="(max-width:699px) 75vw, (max-width:1020px) 54vw, (max-width:1750px) 35vw, 600px" alt="" loading="lazy"/>
+  <div><h3>{c.short}</h3><Icon name="arrow" size={23}/></div>
+</a>

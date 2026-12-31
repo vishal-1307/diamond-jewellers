@@ -1,0 +1,26 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import OwnerWorkspace from '../../components/admin/OwnerWorkspace';
+import {requireAdmin,AdminFailure,privateHeaders} from '../../lib/server/admin';
+import {isDemo} from '../../lib/products';
+import OwnerSignIn from '@diamond-owner-sign-in';
+export function getStaticPaths():{params:{path:string}}[]{return [];}
+for(const [key,value] of Object.entries(privateHeaders))Astro.response.headers.set(key,value);
+const path=Astro.params.path??'';
+const allowed=/^(?:dashboard|products(?:\/new|\/[0-9a-f-]{36})?|categories|media|featured|audit|settings)$/;
+let principal:Awaited<ReturnType<typeof requireAdmin>>|undefined,error:AdminFailure|undefined;
+const login=path==='login',configured=!!process.env.PUBLIC_CLERK_PUBLISHABLE_KEY&&!!process.env.CLERK_SECRET_KEY&&process.env.CLERK_INVITE_ONLY_CONFIRMED==='1';
+if(isDemo){Astro.response.status=404;error=new AdminFailure(404,'NOT_FOUND');}
+else if(!path)return Astro.redirect('/admin/dashboard',303);
+else if(!login&&!allowed.test(path)){Astro.response.status=404;error=new AdminFailure(404,'NOT_FOUND');}
+else {
+ try{principal=await requireAdmin(Astro.request);if(login)return Astro.redirect('/admin/dashboard',303);if(principal.role!=='OWNER'&&['categories','featured','audit'].includes(path))throw new AdminFailure(403,'OWNER_REQUIRED');}
+ catch(e){error=e instanceof AdminFailure?e:new AdminFailure(503,'OWNER_SERVICE_UNAVAILABLE');if(!login&&error.status===401)return new Response(null,{status:303,headers:{...privateHeaders,Location:error.code==='SESSION_EXPIRED'?'/admin/login?expired=1':'/admin/login'}});if(!login)Astro.response.status=error.status;}
+ if(login&&!configured)Astro.response.status=503;
+}
+const title=login?'Owner sign-in':error?'Owner access unavailable':'Catalogue workspace';
+const reviewFixture=process.env.DJ_OWNER_REVIEW_FIXTURE==='1'&&!process.env.VERCEL&&!process.env.RENDER;
+---
+<AdminLayout title={title} role={principal?.role} privateArea={!!principal&&!error}>
+{login&&!isDemo?<section class="owner-login"><h1>A private space for your collection.</h1><p class="owner-intro">Owner and invited editor access only. This website does not offer public registration.</p>{Astro.url.searchParams.has('expired')&&<p class="owner-notice" role="status">Please sign in again to continue. Unsubmitted changes were not published.</p>}{configured?<OwnerSignIn/>:<div class="owner-notice" role="alert"><h2>Sign-in needs secure setup.</h2><p>The Clerk account, invite-only settings, verification keys and enabled business identity have not been configured here. Access remains closed.</p></div>}<a class="owner-link" href="/">Return to the public website</a></section>:error?<section class="owner-login"><h1>{error.status===404?'This owner page is unavailable.':error.status===403?'Access is not permitted.':'Owner access is temporarily unavailable.'}</h1><p class="owner-intro">{error.status===403?'Your signed-in identity does not have permission for this area. Ask the business owner to review access.':'No private catalogue information has been loaded. Retry or contact the operator.'}</p>{error.status===503&&allowed.test(path)?<a class="btn btn-secondary" href={'/admin/'+path}>Try again</a>:<a class="btn btn-secondary" href="/admin/login">Owner sign-in</a>}<a class="owner-link" href="/">Return to the website</a></section>:principal&&<>{reviewFixture&&<p class="owner-notice">Isolated local review. All records here are synthetic test records, separate from the normal catalogue and 24-design demo.</p>}<OwnerWorkspace page={path} role={principal.role} uploads={!!principal.capabilities.uploads} client:load/></>}
+</AdminLayout>

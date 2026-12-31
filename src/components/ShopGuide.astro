@@ -1,0 +1,54 @@
+---
+import Icon from './ShopIcon.astro';
+import {generalEnquiry} from '../lib/waLink';
+const review = import.meta.env.PUBLIC_DESIGN_REVIEW === '1';
+---
+<dialog id="search" class="panel" aria-labelledby="search-heading">
+  <div class="panel-head">
+    <h2 id="search-heading">Search &amp; ask</h2>
+    <button class="icon" data-close aria-label="Close"><Icon name="close" size={23}/></button>
+  </div>
+  <form role="search" action="/designs" class="finder">
+    <input type="search" aria-label="Search designs or ask a question" placeholder="Try “gold ring” or “shop hours”" maxlength="100" name="q" autofocus/>
+    <button class="icon" aria-label="Search"><Icon name="search"/></button>
+  </form>
+  <div class="prompts">{['Payal','Gold rings','Jhumka','Shop hours','Directions','Prices'].map(k=><button>{k}</button>)}</div>
+  <section class="results" aria-live="polite"></section>
+  <div class="panel-foot">
+    <a href={generalEnquiry()} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp"/> Ask on WhatsApp</a>
+    <a href="/faq">FAQs <Icon name="arrow" size={17}/></a>
+  </div>
+  <template id="match"><a class="match"><img width="56" height="56" alt=""/><div><span></span><p></p></div><Icon name="arrow" size={18}/></a></template>
+</dialog>
+<dialog class="panel" id="review" aria-labelledby="review-heading">
+  <div class="panel-head">
+    <h2 id="review-heading">Review enquiry</h2>
+    <button class="icon" data-close aria-label="Close"><Icon name="close" size={23}/></button>
+  </div>
+  <p class="message"></p>
+  <p class="small">{review ? 'Design preview. This message stays on your device.' : 'You can edit your message and attach a photograph in WhatsApp before sending. An enquiry doesn’t place an order.'}</p>
+  <div class="row">
+    {!review && <a id="continue" class="btn whatsapp" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp"/> Continue to WhatsApp</a>}
+    <button data-close class="line">Back</button>
+    <button data-copy-message class="line" aria-live="polite">Copy message</button>
+  </div>
+</dialog>
+<dialog class="panel share" id="share" aria-labelledby="share-heading">
+  <div class="panel-head">
+    <h2 id="share-heading">Share design</h2>
+    <button class="icon" data-close aria-label="Close"><Icon name="close" size={23}/></button>
+  </div>
+  <div class="code"></div>
+  <p>Scan to open this design on your phone.</p>
+  <input aria-label="Design link" readonly/>
+  <div class="row">
+    <button class="btn" data-copy>Copy link</button>
+    <a class="line" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp"/> WhatsApp</a>
+  </div>
+</dialog>
+<div role="status" class="toast" id="save-status"></div>
+<script>
+  import {initDialogs} from '../scripts/shop-dialogs';
+  initDialogs();
+  import '../scripts/shop-search';
+</script>

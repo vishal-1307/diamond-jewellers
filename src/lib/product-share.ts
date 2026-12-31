@@ -1,0 +1,4 @@
+export function exactProductUrl(value:string,origin:string){const base=new URL(origin),url=new URL(value,base);if(url.origin!==base.origin||url.username||url.password||url.search||url.hash||!/^\/(?:product|designs)\/[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/.test(url.pathname)||!(url.protocol==='https:'||url.protocol==='http:'&&url.hostname==='127.0.0.1'))throw new Error('Invalid product URL');return url.href;}
+
+export async function nativeProductShare(share:((data:ShareData)=>Promise<void>)|undefined,name:string,url:string):Promise<'closed'|'cancelled'|'fallback'>{if(!share)return'fallback';try{await share({title:name,url});return'closed';}catch(error){return error instanceof DOMException&&error.name==='AbortError'?'cancelled':'fallback';}}
+export async function copyProductLink(clipboard:{writeText:(value:string)=>Promise<void>}|undefined,url:string){try{if(!clipboard)return false;await clipboard.writeText(url);return true;}catch{return false;}}
