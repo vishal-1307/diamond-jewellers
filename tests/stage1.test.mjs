@@ -124,7 +124,19 @@ test('service worker rollover deletes only its obsolete caches', async () => {
 });
 
 test('offline navigation retains a genuine fallback without inventing catalogue data', async () => {
-  const events = worker({ fetch: async () => { throw new Error('offline'); }, caches: { match: async (request) => request === '/offline.html' ? new Response('Offline: contact the shop') : undefined } });
+  const cached = new Set();
+  const events = worker({
+    fetch: async () => { throw new Error('offline'); },
+    caches: {
+      open: async () => ({ addAll: async paths => paths.forEach(path => cached.add(path)) }),
+      match: async request => request === '/offline' && cached.has(request) ? new Response('Offline: contact the shop') : undefined,
+    },
+  });
+  let installed;
+  events.install({ waitUntil: promise => installed = promise });
+  await installed;
+  assert.ok(cached.has('/offline'));
+  assert.ok(!cached.has('/offline.html'));
   let response = Promise.resolve(new Response());
   events.fetch({ request: { url: 'https://local.example/contact', method: 'GET', headers: new Headers(), mode: 'navigate' }, respondWith: (p) => response = p });
   assert.equal(await (await response).text(), 'Offline: contact the shop');

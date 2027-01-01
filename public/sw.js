@@ -1,6 +1,8 @@
 // Stage 1: public static files only. Never cache catalogue JSON or private routes.
-const CACHE = 'dj-knot-v6';
-const SHELL = ['/', '/offline.html', '/favicon.svg?v=knot', '/brand/dj-knot.svg', '/brand/dj-knot-white.svg', '/icons/dj-knot-192.png', '/icons/dj-knot-512.png'];
+const CACHE = 'dj-knot-v7';
+// With cleanUrls, /offline.html redirects. A cached redirect cannot serve a navigation.
+const OFFLINE = '/offline';
+const SHELL = ['/', OFFLINE, '/favicon.svg?v=knot', '/brand/dj-knot.svg', '/brand/dj-knot-white.svg', '/icons/dj-knot-192.png', '/icons/dj-knot-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -13,7 +15,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (/^\/(api|admin|auth|collections)(\/|$)/.test(url.pathname) || /\.json$/.test(url.pathname) || request.headers.has('Authorization') || url.pathname.startsWith('/product/') || url.pathname.startsWith('/sitemap')) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(async () => (await caches.match(request)) || (await caches.match('/offline.html')) || Response.error()));
+    event.respondWith(fetch(request).catch(async () => (await caches.match(request)) || (await caches.match(OFFLINE)) || Response.error()));
     return;
   }
   if (!/\.(webp|jpg|jpeg|png|svg|css|js|woff2?)$/.test(url.pathname)) return;
