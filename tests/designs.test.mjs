@@ -17,7 +17,7 @@ test('Approved design references have distinct files, stable links, disclosures 
   assert.doesNotMatch(map,/\/(?:showroom|saved|admin)(?:\/|<)/);
   const hashes=new Set();
   const budgets={220:20000,320:34000,600:110000,960:180000};
-  assert.equal(data.length,128);
+  assert.equal(data.length,228);
   assert.equal(new Set(data.map(d=>d.code)).size,data.length);
   assert.equal(new Set(data.map(d=>d.name.toLowerCase())).size,data.length);
   for(const d of data){
@@ -41,7 +41,7 @@ test('common in-shop terms distinguish neck chains, anklets, toe rings and finge
     ['neck chain','Chains'],['chandi ki bichhiya','Bichhiya','Silver'],['पायल','Payal'],
     ['gold rings','Rings','Gold'],['अंगूठी','Rings'],['silver ring','Rings','Silver'],
     ['toe rings','Bichhiya'],['nose ring','Nath'],['nose pins','Nose pins'],['chain bracelet','Bracelets'],
-    ['नथ','Nath'],['नाक की कील','Nose pins'],['dholna','Pendants']
+    ['नथ','Nath'],['नाक की कील','Nose pins'],['dholna','Pendants'],['thushi','Necklaces'],['ठुशी','Necklaces']
   ]){
     const found=data.filter(d=>gallery.matchesDesign(d,q));
     const expected=data.filter(d=>d.type===type&&(!metal||d.collection===metal));
@@ -58,6 +58,11 @@ test('common in-shop terms distinguish neck chains, anklets, toe rings and finge
     assert.ok(hits.some(d=>d.code==='SL-C09')&&hits.some(d=>d.code==='SL-C01'));
     assert.ok(!hits.some(d=>d.code==='SL-C16'));
   }
+  for(const query of ['gold','sone','सोना']){
+    assert.ok(!data.some(d=>d.collection==='Silver'&&gallery.matchesDesign(d,query)));
+  }
+  assert.equal(data.filter(d=>gallery.matchesDesign(d,'silver thushi')).length,19);
+  assert.equal(data.filter(d=>gallery.matchesDesign(d,'चांदी ठुशी')).length,19);
   for(const item of data) {
     for(const q of [item.name,item.code.replace('-',' ')]){
       assert.ok(gallery.matchesDesign(item,q),q);
@@ -103,8 +108,8 @@ test('gallery keeps public design references distinct from shop stock and privat
   const legacy=['GL-J03','GL-MT01','SL-B05','SL-P05'];
   for(const code of legacy)assert.ok(data.some(d=>!d.sheet&&d.code===code),code);
   const batch=data.filter(d=>!d.sheet&&!legacy.includes(d.code));
-  assert.equal(batch.length,100);
-  const groups={'Rings':22,'Earrings':18,'Chains':14,'Payal':10,'Bichhiya':10,'Bracelets':7,'Bangles':6,
-    'Nose pins':4,'Pendants':4,'Pendant sets':3,'Nath':2};
+  assert.equal(batch.length,200);
+  const groups={'Rings':39,'Earrings':42,'Chains':14,'Payal':28,'Bichhiya':18,'Bracelets':7,'Bangles':8,
+    'Nose pins':8,'Pendants':4,'Pendant sets':9,'Nath':3,'Necklaces':19,'Maang tikka':1};
   for(const [type,count] of Object.entries(groups))assert.equal(batch.filter(d=>d.type===type).length,count,type);
 });

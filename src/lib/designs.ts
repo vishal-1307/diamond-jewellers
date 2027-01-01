@@ -29,13 +29,16 @@ const vocabulary:Record<string,string> = {
   Chains:'neck chains chain gale mein pehenne wali ki chandi gents ladies neckpiece चैन चेन गले',
   Rings:'anguthi angoothi anguthiyaan anguti anduthi anguthiyan finger rings अंगूठी',
   Earrings:'earrings earring ear tops कान टॉप्स', Bangles:'kangan churi chudi bangles कंगन चूड़ी',
-  Mangalsutra:'mangalsutar mangal sutra मंगलसूत्र', Necklaces:'haar har necklaces mala हार माला',
+  Mangalsutra:'mangalsutar mangal sutra मंगलसूत्र', Necklaces:'haar har necklaces mala gale ka set हार माला गले हार सेट',
   Devotional:'puja pooja poojan bhakti पूजा', Gifts:'coins gifts sikka shagun wedding गिफ्ट सिक्का'
 };
 export const designTypes=Array.from(new Set(designs.map(d=>d.type)));
 export function matchesDesign(d:Design,query:string,filter='All'){
   if(filter!=='All' && filter!==d.type && filter!==d.collection)return false;
   const normalized=query.normalize('NFC').toLowerCase().trim();
+  // A gold-toned design from the silver collection should stay under Silver.
+  if(/\b(?:gold|sona|sone)\b|सोना|सोने/u.test(normalized)&&d.collection==='Silver')return false;
+  if(/\b(?:silver|chaandi|chandi)\b|चांदी|चाँदी/u.test(normalized)&&d.collection==='Gold')return false;
   const asCode=normalized.replace(/[\s_-]+/g,'');
   if(/^[a-z]{2,5}\d+$/.test(asCode)) return d.code.toLowerCase().replace('-','')===asCode;
   if(/\b(?:nose\s*rings?|nath|nathni|nathiya)\b|नथ(?:िया)?(?:\s|$)/u.test(normalized)){
@@ -49,5 +52,5 @@ export function matchesDesign(d:Design,query:string,filter='All'){
   const fineChain=d.type==='Chains'&&/\b(?:patli|slim|thin|fine)\b/i.test(d.name+' '+d.description+' '+d.tags);
   const words=[fineChain?'fine thin patli patle patla पतली पतला':'',d.name,d.code,d.code.replace('-',''),d.slug,d.collection,d.type,d.style,d.description,d.tags,vocabulary[d.type],
     d.collection==='Silver'?'chandi chaandi चांदी चाँदी':d.collection==='Gold'?'sona sone सोना सोने':''].join(' ').normalize('NFC').toLowerCase();
-  return normalized.replace(/nose\s*rings?/g,'nath').replace(/toe\s*rings?/g,'bichhiya').split(/[\s,]+/u).filter(term=>!['ki','ka','ke','design','designs','dikhaiye','dikhao','wali','aur','show','please','me','some','i','like','to','see','a','for','want','mujhe','chahiye','dikhana','hai','की','का','के','दिखाओ','डिजाइन'].includes(term)).every(term=>words.includes(term));
+  return normalized.replace(/thushi|thusi|thusee|ठुशी/g,'thushi').replace(/nose\s*rings?/g,'nath').replace(/toe\s*rings?/g,'bichhiya').split(/[\s,]+/u).filter(term=>!['ki','ka','ke','design','designs','dikhaiye','dikhao','wali','aur','show','please','me','some','i','like','to','see','a','for','want','mujhe','chahiye','dikhana','hai','की','का','के','दिखाओ','डिजाइन'].includes(term)).every(term=>words.includes(term));
 }
