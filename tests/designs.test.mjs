@@ -17,7 +17,7 @@ test('Approved design references have distinct files, stable links, disclosures 
   assert.doesNotMatch(map,/\/(?:showroom|saved|admin)(?:\/|<)/);
   const hashes=new Set();
   const budgets={220:20000,320:34000,600:110000,960:180000};
-  assert.equal(data.length,228);
+  assert.equal(data.length,328);
   assert.equal(new Set(data.map(d=>d.code)).size,data.length);
   assert.equal(new Set(data.map(d=>d.name.toLowerCase())).size,data.length);
   for(const d of data){
@@ -49,7 +49,7 @@ test('common in-shop terms distinguish neck chains, anklets, toe rings and finge
     assert.deepEqual(found.map(d=>d.code),expected.map(d=>d.code),q);
   }
   for(const [q,code] of [['मैथिली','GL-MT01'],['मैथिली','GL-NT01'],['blue bichiya','SL-B05'],
-    ['GL MT01','GL-MT01'],['SLP05','SL-P05'],['titli','GL-J10'],['rassi','SL-C16']]){
+    ['GL MT01','GL-MT01'],['SLP05','SL-P05'],['titli','GL-J10'],['earrings pendant','GL-PS39'],['bichhiya हरा','SL-B32'],['GL R42','GL-R42'],['rassi','SL-C16']]){
     assert.ok(data.some(d=>d.code===code&&gallery.matchesDesign(d,q)),q);
   }
   for(const query of ['patli chain','पतली चेन','thin chain']) {
@@ -108,8 +108,8 @@ test('gallery keeps public design references distinct from shop stock and privat
   const legacy=['GL-J03','GL-MT01','SL-B05','SL-P05'];
   for(const code of legacy)assert.ok(data.some(d=>!d.sheet&&d.code===code),code);
   const batch=data.filter(d=>!d.sheet&&!legacy.includes(d.code));
-  assert.equal(batch.length,200);
-  const groups={'Rings':39,'Earrings':42,'Chains':14,'Payal':28,'Bichhiya':18,'Bracelets':7,'Bangles':8,
-    'Nose pins':8,'Pendants':4,'Pendant sets':9,'Nath':3,'Necklaces':19,'Maang tikka':1};
+  assert.equal(batch.length,300);
+  const groups={'Rings':69,'Earrings':42,'Chains':14,'Payal':28,'Bichhiya':58,'Bracelets':7,'Bangles':8,
+    'Nose pins':8,'Pendants':4,'Pendant sets':39,'Nath':3,'Necklaces':19,'Maang tikka':1};
   for(const [type,count] of Object.entries(groups))assert.equal(batch.filter(d=>d.type===type).length,count,type);
 });
