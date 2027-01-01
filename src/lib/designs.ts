@@ -49,6 +49,7 @@ export function matchesDesign(d:Design,query:string,filter='All'){
     if(d.type!=='Bichhiya')return false;
   }else if(/\b(?:rings?|anguthi|anguthiyan|anduthi)\b|अंगूठी/u.test(normalized)&&d.type!=='Rings')return false;
   if(/\bchains?\b|चेन|चैन/u.test(normalized)&&!/(payal|ankle|pajeb|पायल|bracelet|ब्रेसलेट|nath|नथ|nose\s*ring|pendant|locket)/u.test(normalized)&&d.type!=='Chains')return false;
+  if(/^(?:(?:gold|sona|sone) )?(?:pendants|lockets)$/.test(normalized)&&d.type!=='Pendants')return false;
   const fineChain=d.type==='Chains'&&/\b(?:patli|slim|thin|fine)\b/i.test(d.name+' '+d.description+' '+d.tags);
   const words=[fineChain?'fine thin patli patle patla पतली पतला':'',d.name,d.code,d.code.replace('-',''),d.slug,d.collection,d.type,d.style,d.description,d.tags,vocabulary[d.type],
     d.collection==='Silver'?'chandi chaandi चांदी चाँदी':d.collection==='Gold'?'sona sone सोना सोने':''].join(' ').normalize('NFC').toLowerCase();
