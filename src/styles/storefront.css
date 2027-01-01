@@ -223,6 +223,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.finder:focus-wi
 .tabs button,.category-nav a{flex:none;padding:14px 0;border-bottom:2px solid transparent;font-size:15px;color:var(--muted);white-space:nowrap}
 .tabs [aria-pressed=true],.category-nav [aria-current],.tabs button:hover,.category-nav a:hover{color:var(--red);border-color:currentColor}
 .tabs>span{white-space:nowrap}
+.reference-filters .finder{flex:1 1 240px;min-width:0;max-width:none}
+.reference-filters .filter{min-width:0;flex:0 1 220px}
+.reference-filters select{white-space:nowrap;text-overflow:ellipsis}
+.reference-filters .line{min-height:44px}
+.reference-tabs>div{min-width:0}
+.gallery-links{display:flex;align-items:center;justify-content:space-between}
+.mobile-total{display:none}
+.more-designs{display:flex;margin:36px auto 0;background:var(--claret);color:white}
+.showroom .reference-tabs{margin-block:8px 16px}
+.gallery .tile{min-width:0}
 .empty{text-align:center;margin:0 auto;padding:clamp(54px,9vw,140px) 16px}
 .empty .row{justify-content:center}
 .empty>svg{margin-bottom:20px;color:var(--gold)}

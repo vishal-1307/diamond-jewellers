@@ -7,11 +7,11 @@ const {d,eager}=Astro.props;
 <article class="tile" data-slug={d.slug}>
   <a href={designPath(d)}>
     <div class="art">
-      <img width="600" height="600" src={designImage(d)} srcset={designImage(d,320)+' 320w, '+designImage(d)+' 600w'}
-        sizes="(max-width:1020px) 44vw, (max-width:1750px) 22vw, 370px" alt={d.name+', AI illustration'} loading={eager?'eager':'lazy'}/>
+      <img width="600" height="600" src={designImage(d)} srcset={designImage(d,220)+' 220w, '+designImage(d,320)+' 320w, '+designImage(d)+' 600w'}
+        sizes="(max-width:1020px) 44vw, (max-width:1750px) 22vw, 370px" alt={d.name+', AI illustration'} decoding="async" loading={eager?'eager':'lazy'}/>
     </div>
     <h3>{d.name}</h3><p>{d.collection} <i></i> {d.code}</p>
   </a>
-  <button class="save icon" data-save={d.slug} data-id={designId(d)} data-name={d.name} data-image={designImage(d)}
+  <button class="save icon" data-save={d.slug} data-id={designId(d)} data-name={d.name} data-image={designImage(d,320)}
     aria-pressed="false" aria-label={'Save '+d.name}><Icon name="heart" size={20}/></button>
 </article>

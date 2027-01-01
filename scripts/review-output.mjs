@@ -14,13 +14,15 @@ export async function checkReview(dir, site) {
     });
   const read = f=>readFile(join(root,f),'utf8');
   const designs = JSON.parse(await readFile(new URL('../src/config/designs.json',import.meta.url),'utf8'));
-  assert.equal(designs.length,24);
+  assert.equal(designs.filter(d=>d.sheet).length,24);
+  assert.deepEqual(designs.filter(d=>!d.sheet).map(d=>d.code).sort(),['GL-J03','GL-MT01','SL-B05','SL-P05']);
+  assert(!files.some(f=>/\.(pdf|csv|zip)$/i.test(f)||/(?:register\.json|originals\/|thumbs\/|selected\/)/i.test(f)));
   assert.deepEqual(JSON.parse(await read('products.json')),[]);
   assert(!files.some(f=>/^(?:product|api|admin)\/|(?:^|\/)\.|\.map$/.test(f)));
   assert(!/class="floating-whatsapp"|<header>|<footer>/.test(await read('showroom.html')));
   const map = await read('sitemap-0.xml');
   const pages = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]));
-  assert.equal(pages.length,38);
+  assert.equal(pages.length,14+designs.length);
   for(const page of pages) {
     assert.equal(page.origin,site);
     const html = await read(page.pathname==='/'?'index.html':page.pathname.slice(1)+'.html');
@@ -33,7 +35,7 @@ export async function checkReview(dir, site) {
   for(const design of designs) {
     const detail = await read('designs/'+design.slug+'.html');
     assert(detail.includes(design.code) && detail.includes('AI design reference'));
-    for(const width of [320,600])assert(files.includes('designs-art/'+design.slug+'-'+width+'.webp'));
+    for(const width of design.sheet?[220,320,600]:[220,320,600,960])assert(files.includes('designs-art/'+design.slug+'-'+width+'.webp'));
   }
   let content = (await Promise.all(files.filter(f=>f.endsWith('.html')).map(read))).join('\n');
   assert(!/href="(?:tel:|mailto:|https:\/\/wa\.me\/)/i.test(content));

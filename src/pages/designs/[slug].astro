@@ -19,13 +19,13 @@ const art={'@context':'https://schema.org','@type':'ImageObject',name:d.name,con
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/designs">Designs</a> / <a href={'/designs?filter='+d.type}>{d.type}</a> / {d.code}</nav>
     <article class="product">
       <a class="product-img" href={'/showroom?design='+d.slug}>
-        <img src={src} alt={d.name+' AI illustration'} width="600" height="600" fetchpriority="high"/>
+        <img src={src} srcset={!d.sheet ? src+' 600w, '+designImage(d,960)+' 960w' : undefined} sizes={!d.sheet ? '(max-width:820px) 90vw, 45vw' : undefined} alt={d.name+' AI illustration'} width="600" height="600" fetchpriority="high"/>
         <span><Icon name="full" size={17}/> View larger</span>
       </a>
       <div class="copy">
         <p class="kicker">{d.collection} <i></i> {d.code}</p>
         <h1>{d.name}</h1><p>{d.description}</p>
-        <p class="small"><a href="/catalogue-disclaimer">AI design reference</a><br/>Please confirm materials, size, price and availability with our shop.</p>
+        <p class="small"><a href="/catalogue-disclaimer">AI design reference</a> · {d.style}<br/>This image does not show shop stock. Please confirm size, finish, price and availability.</p>
         <div class="row">
           <button class="btn whatsapp" data-enquire={d.slug} disabled><Icon name="whatsapp"/> Enquire on WhatsApp</button>
           <button class="save icon" data-save={d.slug} data-id={designId(d)} data-name={d.name} data-image={src} aria-label={'Save '+d.name} aria-pressed="false"><Icon name="heart" size={20}/></button>

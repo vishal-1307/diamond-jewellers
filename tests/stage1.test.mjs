@@ -22,7 +22,7 @@ test('no unapproved listings or retired product pages are published', () => {
   assert.deepEqual(json('dist/products.json'), []);
   assert.ok(!existsSync(join(root, 'dist/client/product')));
   assert.doesNotMatch(builtText, /(?:href|src)="\/product\/[a-z]\d+\b/i);
-  assert.equal(builtFiles.filter(p=>/[/\\]designs[/\\].*[/\\]index\.html$/.test(p)).length,24);
+  assert.equal(builtFiles.filter(p=>/[/\\]designs[/\\].*[/\\]index\.html$/.test(p)).length,28);
 });
 
 test('legacy assets, rate workflow and retired widgets stay out of the build', () => {
@@ -132,7 +132,7 @@ test('offline navigation retains a genuine fallback without inventing catalogue 
       match: async request => request === '/offline' && cached.has(request) ? new Response('Offline: contact the shop') : undefined,
     },
   });
-  let installed;
+  let installed=Promise.resolve();
   events.install({ waitUntil: promise => installed = promise });
   await installed;
   assert.ok(cached.has('/offline'));

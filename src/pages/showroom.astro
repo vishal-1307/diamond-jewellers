@@ -31,40 +31,38 @@ import Icon from '../components/ShopIcon.astro';
   </section>
 </BaseLayout>
 <script>
-  import {designs,filters,designImage,designPath,matchesDesign} from '../lib/designs';
+  import {designs,designImage,designPath} from '../lib/designs';
   import {shareDesign} from '../scripts/shop-dialogs';
   import {publicGet} from '../lib/public-catalogue';
   import {variants,type PublicCard} from '../lib/catalogue-contract';
-  const input=document.querySelector<HTMLInputElement>('.filter-bar input')!;
-  const select=document.querySelector<HTMLSelectElement>('.filter-bar select')!;
+  import {referenceFilters} from '../scripts/reference-filters';
+  const filters=referenceFilters(filterSlides);
   const viewer=document.querySelector<HTMLElement>('.viewer')!;
   const photo=viewer.querySelector('img')!;
   const controls=viewer.querySelectorAll<HTMLButtonElement>('[data-move]');
   const params=new URLSearchParams(location.search);
-  input.value=(params.get('q')??'').slice(0,100);
-  const filter=params.get('filter')??'All';
-  select.value=filters.includes(filter)?filter:'All';
   let desired=params.get('design');
   type Slide={slug:string; name:string; collection:string; code:string; image:string; path:string; label:string; category:string};
   const live:Slide[]=[];
   let current:Slide|undefined;
 
   function update(step=0) {
-    const q=input.value.trim();
-    const group=select.value;
-    const ideas=designs.filter(d=>matchesDesign(d,q,group)).map(d=>({
-      ...d,category:d.type,image:designImage(d),path:designPath(d),label:'AI design reference'
+    const p=filters.params();
+    const q=p.get('q')||'';
+    const ideas=designs.filter(filters.matches).map(d=>({
+      ...d,category:d.type,image:designImage(d,960),path:designPath(d),label:'AI design reference only · Stock unconfirmed'
     }));
     const published=live.filter(d=>{
       const categories=(d.collection+' '+d.category).toLowerCase();
-      const matches=group==='All'||categories.includes(group.toLowerCase().replace(/s$/,''));
+      const matches=['filter','type','style'].every(key=>{
+        const term=p.get(key)?.toLowerCase().replace(/s$/,'');
+        return !term||(categories+' '+d.name.toLowerCase()).includes(term);
+      });
       const text=(d.name+' '+d.code+' '+categories).toLowerCase();
       return matches&&q.toLowerCase().split(/\s+/).every(word=>text.includes(word));
     });
     const slides=[...published,...ideas];
-    const p=new URLSearchParams();
-    if(q) p.set('q',q);
-    if(group!=='All') p.set('filter',group);
+    filters.summary(slides.length);
     const suffix=()=>p.size?'?'+p:'';
     document.querySelector<HTMLAnchorElement>('[data-back]')!.href='/designs'+suffix();
     document.querySelector<HTMLElement>('[data-empty]')!.hidden=slides.length>0;
@@ -87,14 +85,6 @@ import Icon from '../components/ShopIcon.astro';
     history.replaceState(null,'','/showroom'+suffix());
   }
   function filterSlides(){desired=null;update()}
-  input.oninput=filterSlides;
-  select.onchange=filterSlides;
-  document.querySelectorAll<HTMLButtonElement>('[data-reset]').forEach(button=>button.onclick=()=>{
-    input.value='';
-    select.value='All';
-    filterSlides();
-    input.focus();
-  });
   controls.forEach(button=>button.onclick=()=>update(Number(button.dataset.move)));
   viewer.querySelector<HTMLButtonElement>('[data-share]')!.onclick=()=>{
     if(current) void shareDesign(current.name,current.code,current.path);

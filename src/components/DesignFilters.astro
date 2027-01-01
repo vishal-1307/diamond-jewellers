@@ -1,14 +1,26 @@
 ---
 import Icon from './ShopIcon.astro';
-import {filters} from '../lib/designs';
+import {designs,designTypes} from '../lib/designs';
 ---
-<div class="filter-bar">
-  <label class="finder"><Icon name="search" size={19}/><input type="search" name="q" aria-label="Search designs" placeholder="Name or design code" maxlength="100"/></label>
+<div class="filter-bar reference-filters">
+  <label class="finder"><Icon name="search" size={19}/><input type="search" name="q" aria-label="Search designs" placeholder="Payal, मैथिली, GL-J03" maxlength="100"/></label>
   <label class="filter">
-    <select name="filter" aria-label="Filter designs">
-      {filters.map(f=><option value={f}>{f==='All'?'All designs':f}</option>)}
+    <select name="type" aria-label="Jewellery type">
+      <option value="">All types</option>
+      {designTypes.map(f=><option>{f}</option>)}
+    </select>
+    <Icon name="down" size={16}/>
+  </label>
+  <label class="filter">
+    <select name="style" aria-label="Design style">
+      <option value="">All styles</option>
+      {[...new Set(designs.map(d=>d.style))].sort().map(f=><option>{f}</option>)}
     </select>
     <Icon name="down" size={16}/>
   </label>
   <button type="button" class="line" data-reset>Reset</button>
+</div>
+<div class="tabs reference-tabs">
+  <div role="group" aria-label="Collection">{['All','Gold','Silver','Devotional','Coins & Gifts'].map(f=><button type="button" data-filter={f} aria-pressed={f==='All'}>{f}</button>)}</div>
+  <span class="small" data-total role="status">{designs.length} designs</span>
 </div>

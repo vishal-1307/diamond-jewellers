@@ -12,11 +12,12 @@ const source=text('src/lib/designs.ts').replace("import data from '../config/des
 const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
 const gallery=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
 
-test('24 original illustrations have distinct files, stable links, disclosures and no commerce markup',()=>{
+test('Approved design references have distinct files, stable links, disclosures and no commerce markup',()=>{
   const map=text('dist/client/sitemap-0.xml');
   assert.doesNotMatch(map,/\/(?:showroom|saved|admin)(?:\/|<)/);
   const hashes=new Set();
-  assert.equal(new Set(data.map(d=>d.code)).size,24);
+  const budgets={220:20000,320:34000,600:110000,960:180000};
+  assert.equal(new Set(data.map(d=>d.code)).size,28);
   for(const d of data){
     const path=gallery.designPath(d);
     assert.ok(map.includes(path+'<')||map.includes(path+'/<'),path);
@@ -24,17 +25,18 @@ test('24 original illustrations have distinct files, stable links, disclosures a
     const html=text('dist/client'+path+'/index.html');
     assert.ok(html.includes(d.code)&&html.includes('ImageObject')&&html.includes('AI'),d.slug);
     assert.doesNotMatch(html,/"@type"\s*:\s*"(?:Product|Offer|AggregateRating)"/);
-    for(const width of [320,600]){
+    for(const width of d.sheet?[220,320,600]:[220,320,600,960]){
       const bytes=readFileSync('dist/client'+gallery.designImage(d,width));
       assert.equal(bytes.toString('ascii',8,12),'WEBP');
+      assert.ok(bytes.length<=budgets[width],d.code+' '+width);
       hashes.add(createHash('sha256').update(bytes).digest('hex'));
     }
   }
-  assert.equal(hashes.size,48);
+  assert.equal(hashes.size,88);
 });
 test('common in-shop terms distinguish neck chains, anklets, toe rings and finger rings',()=>{
-  for(const [q,type,n] of [['patli chain','Chains',4],['chandi ki bichhiya','Bichhiya',4],['पायल','Payal',4],
-    ['gold rings','Rings',2],['अंगूठी','Rings',4],['silver ring','Rings',2],['toe rings','Bichhiya',4]]){
+  for(const [q,type,n] of [['patli chain','Chains',4],['chandi ki bichhiya','Bichhiya',5],['पायल','Payal',5],
+    ['gold rings','Rings',2],['अंगूठी','Rings',4],['silver ring','Rings',2],['toe rings','Bichhiya',5],['मैथिली','Maang tikka',1],['blue bichiya','Bichhiya',1],['GL MT01','Maang tikka',1],['SLP05','Payal',1]]){
     const found=data.filter(d=>gallery.matchesDesign(d,q));
     assert.equal(found.length,n,q);
     assert.ok(found.every(x=>x.type===type),q);
@@ -62,4 +64,18 @@ test('import stops on duplicate codes, wrong category, mismatched photos and ove
   await assert.rejects(readBatch(sheet(),[photo('folder/SLV-PYL-0001.jpg')],taxonomy,[]));
   assert.throws(()=>entries(zipSync({'A-123.png':new Uint8Array(4_000_001)}),false));
   assert.throws(()=>csv('a,"unterminated'));
+});
+
+test('gallery keeps public design references distinct from shop stock and private sources',()=>{
+  const page=text('dist/client/designs/index.html');
+  assert.match(page,/no photos of shop stock/);
+  assert.match(page,/aria-label="Jewellery type"/);
+  assert.match(page,/aria-label="Design style"/);
+  assert.match(page,/data-more/);
+  for(const d of data){
+    assert.ok(d.style && d.type && d.collection);
+    assert.ok(!Object.keys(d).some(k=>['sku','source','page','pdf','supplier','price','stock','weight'].includes(k)));
+    assert.ok(gallery.matchesDesign(d,d.code.replace('-',' ')));
+  }
+  assert.deepEqual(data.filter(d=>!d.sheet).map(d=>d.code).sort(),['GL-J03','GL-MT01','SL-B05','SL-P05']);
 });
