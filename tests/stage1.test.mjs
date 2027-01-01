@@ -22,7 +22,7 @@ test('no unapproved listings or retired product pages are published', () => {
   assert.deepEqual(json('dist/products.json'), []);
   assert.ok(!existsSync(join(root, 'dist/client/product')));
   assert.doesNotMatch(builtText, /(?:href|src)="\/product\/[a-z]\d+\b/i);
-  assert.equal(builtFiles.filter(p=>/[/\\]designs[/\\].*[/\\]index\.html$/.test(p)).length,28);
+  assert.equal(builtFiles.filter(p=>/[/\\]designs[/\\].*[/\\]index\.html$/.test(p)).length,json('src/config/designs.json').length);
 });
 
 test('legacy assets, rate workflow and retired widgets stay out of the build', () => {

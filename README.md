@@ -4,7 +4,7 @@ Astro 7, React and Tailwind 4 power the public site and private owner workspace 
 
 ## Temporary design review on Vercel
 
-As of 1 January 2027, [diamond-jewellers.vercel.app](https://diamond-jewellers.vercel.app/) serves a static design preview. It shows 28 labelled design references. It sets noindex, keeps drafts in the browser and has no owner endpoints or live inventory. The private staging project remains separate.
+As of 1 January 2027, [diamond-jewellers.vercel.app](https://diamond-jewellers.vercel.app/) serves a static design preview. It shows 128 labelled design references. It sets noindex, keeps drafts in the browser and has no owner endpoints or live inventory. The private staging project remains separate.
 
 The linked GitHub main branch builds the public preview using Node 24 and `npm run build:review`. It generates responsive images from the source artwork, checks the approved designs and sitemap URLs, and emits a static site in `dist-review/`. Vercel reads the preview settings in `vercel.json`. Leave catalogue, Clerk and demo variables unset for this build. The ignored build step on the main Vercel project skips older sources lacking the redesigned gallery.
 
@@ -30,7 +30,7 @@ The local URL is <http://127.0.0.1:4322/>. To edit the site, run npm.cmd run dev
 - Open /designs and try “patli chain”, “chandi ki bichhiya”, “silver payal” or a design code. Each design has an individual page, a save button and a WhatsApp message for the customer to review.
 - Open /showroom to display a larger photo, move with arrows or swipes, filter designs or show the QR code. QR and share links use the public domain and need the corresponding pages live before they work on a customer's phone.
 - Saved designs are local to this browser. The “Ask us” guide handles simple questions locally. Staff must confirm any price, purity, weight, availability and delivery details.
-- The public allowlist in `src/config/designs.json` contains 24 original illustrations from `src/assets/lookbook` and four approved AI references from `src/assets/designs`. Keep private PDFs, supplier identifiers, original crops and review notes outside this repository. After approval, add a unique code, collection, type, style, search terms and slug. Use a matching square WebP of at least 960px, update the release check and run `npm run build:review`. Keep the published design codes distinct from inventory codes.
+- The public allowlist in `src/config/designs.json` contains 24 original illustrations from `src/assets/lookbook` and 104 approved AI references from `src/assets/designs`. Keep private PDFs, supplier identifiers, original crops and review notes outside this repository. After approval, add a unique code, collection, type, style, search terms and slug. Use a matching square WebP of at least 960px, update the release check and run `npm run build:review`. Keep the published design codes distinct from inventory codes.
 - The archived demo assets and old unverified listings are excluded from this repository. Keep public/products.json empty. Only the approved catalogue workflow may publish shop stock.
 
 ## Owner workflow

@@ -17,7 +17,9 @@ test('Approved design references have distinct files, stable links, disclosures 
   assert.doesNotMatch(map,/\/(?:showroom|saved|admin)(?:\/|<)/);
   const hashes=new Set();
   const budgets={220:20000,320:34000,600:110000,960:180000};
-  assert.equal(new Set(data.map(d=>d.code)).size,28);
+  assert.equal(data.length,128);
+  assert.equal(new Set(data.map(d=>d.code)).size,data.length);
+  assert.equal(new Set(data.map(d=>d.name.toLowerCase())).size,data.length);
   for(const d of data){
     const path=gallery.designPath(d);
     assert.ok(map.includes(path+'<')||map.includes(path+'/<'),path);
@@ -32,14 +34,35 @@ test('Approved design references have distinct files, stable links, disclosures 
       hashes.add(createHash('sha256').update(bytes).digest('hex'));
     }
   }
-  assert.equal(hashes.size,88);
+  assert.equal(hashes.size,data.reduce((n,d)=>n+(d.sheet?3:4),0));
 });
 test('common in-shop terms distinguish neck chains, anklets, toe rings and finger rings',()=>{
-  for(const [q,type,n] of [['patli chain','Chains',4],['chandi ki bichhiya','Bichhiya',5],['पायल','Payal',5],
-    ['gold rings','Rings',2],['अंगूठी','Rings',4],['silver ring','Rings',2],['toe rings','Bichhiya',5],['मैथिली','Maang tikka',1],['blue bichiya','Bichhiya',1],['GL MT01','Maang tikka',1],['SLP05','Payal',1]]){
+  for(const [q,type,metal] of [
+    ['neck chain','Chains'],['chandi ki bichhiya','Bichhiya','Silver'],['पायल','Payal'],
+    ['gold rings','Rings','Gold'],['अंगूठी','Rings'],['silver ring','Rings','Silver'],
+    ['toe rings','Bichhiya'],['nose ring','Nath'],['nose pins','Nose pins'],['chain bracelet','Bracelets'],
+    ['नथ','Nath'],['नाक की कील','Nose pins'],['dholna','Pendants']
+  ]){
     const found=data.filter(d=>gallery.matchesDesign(d,q));
-    assert.equal(found.length,n,q);
-    assert.ok(found.every(x=>x.type===type),q);
+    const expected=data.filter(d=>d.type===type&&(!metal||d.collection===metal));
+    assert.ok(expected.length>0,q);
+    assert.deepEqual(found.map(d=>d.code),expected.map(d=>d.code),q);
+  }
+  for(const [q,code] of [['मैथिली','GL-MT01'],['मैथिली','GL-NT01'],['blue bichiya','SL-B05'],
+    ['GL MT01','GL-MT01'],['SLP05','SL-P05'],['titli','GL-J10'],['rassi','SL-C16']]){
+    assert.ok(data.some(d=>d.code===code&&gallery.matchesDesign(d,q)),q);
+  }
+  for(const query of ['patli chain','पतली चेन','thin chain']) {
+    const hits=data.filter(d=>gallery.matchesDesign(d,query));
+    assert.ok(hits.every(d=>d.type==='Chains'));
+    assert.ok(hits.some(d=>d.code==='SL-C09')&&hits.some(d=>d.code==='SL-C01'));
+    assert.ok(!hits.some(d=>d.code==='SL-C16'));
+  }
+  for(const item of data) {
+    for(const q of [item.name,item.code.replace('-',' ')]){
+      assert.ok(gallery.matchesDesign(item,q),q);
+    }
+    assert.deepEqual(data.filter(d=>gallery.matchesDesign(d,item.code.replace('-',''))),[item],item.code);
   }
 });
 const taxonomy={collections:[{id:'c',slug:'silver'}],categories:[{id:'a',slug:'silver-payal',collection_id:'c',state:'ACTIVE'}],types:[{id:'p',slug:'payal'}]};
@@ -77,5 +100,11 @@ test('gallery keeps public design references distinct from shop stock and privat
     assert.ok(!Object.keys(d).some(k=>['sku','source','page','pdf','supplier','price','stock','weight'].includes(k)));
     assert.ok(gallery.matchesDesign(d,d.code.replace('-',' ')));
   }
-  assert.deepEqual(data.filter(d=>!d.sheet).map(d=>d.code).sort(),['GL-J03','GL-MT01','SL-B05','SL-P05']);
+  const legacy=['GL-J03','GL-MT01','SL-B05','SL-P05'];
+  for(const code of legacy)assert.ok(data.some(d=>!d.sheet&&d.code===code),code);
+  const batch=data.filter(d=>!d.sheet&&!legacy.includes(d.code));
+  assert.equal(batch.length,100);
+  const groups={'Rings':22,'Earrings':18,'Chains':14,'Payal':10,'Bichhiya':10,'Bracelets':7,'Bangles':6,
+    'Nose pins':4,'Pendants':4,'Pendant sets':3,'Nath':2};
+  for(const [type,count] of Object.entries(groups))assert.equal(batch.filter(d=>d.type===type).length,count,type);
 });

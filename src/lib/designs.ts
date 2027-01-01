@@ -19,11 +19,16 @@ export function productPath(p:Product) {
 }
 const vocabulary:Record<string,string> = {
   'Maang tikka':'maang mang tikka tika teeka maangtikka forehead bridal माथा मांग माँग टीका',
+  Nath:'nath nathni nathiya nathuniya nose ring rings hoop chain bridal naak ki bali नथ नथिया नथुनी',
+  'Nose pins':'nose pin pins nosepin nosepins nose stud studs nosestud nosestuds nathuni keel kil naak ki keel laung long लौंग नाक की कील',
+  Pendants:'pendant locket lockets latkan tabiz tabeez पेंडेंट लॉकेट ताबीज',
+  'Pendant sets':'pendant set sets locket matching studs earrings पेंडेंट सेट लॉकेट',
+  Bracelets:'bracelet bracelets chain wrist kada gents ladies kalai haath breslet कड़ा ब्रेसलेट कलाई',
   Bichhiya:'bichiya bichia bichhia bichua bichiyaa toe rings pair chandi pairon ki बिछिया बिछुआ',
   Payal:'payals payel pajeb paayal anklets ankle chains pajeb chandi पायल पाजेब',
-  Chains:'fine thin neck chains patli patle patla chain gale mein pehenne wali ki chandi gents ladies neckpiece चैन चेन पतली गले',
+  Chains:'neck chains chain gale mein pehenne wali ki chandi gents ladies neckpiece चैन चेन गले',
   Rings:'anguthi angoothi anguthiyaan anguti anduthi anguthiyan finger rings अंगूठी',
-  Earrings:'earrings jhumki jhumke tops कान झुमके', Bangles:'kangan churi chudi bangles कंगन चूड़ी',
+  Earrings:'earrings earring ear tops कान टॉप्स', Bangles:'kangan churi chudi bangles कंगन चूड़ी',
   Mangalsutra:'mangalsutar mangal sutra मंगलसूत्र', Necklaces:'haar har necklaces mala हार माला',
   Devotional:'puja pooja poojan bhakti पूजा', Gifts:'coins gifts sikka shagun wedding गिफ्ट सिक्का'
 };
@@ -33,11 +38,16 @@ export function matchesDesign(d:Design,query:string,filter='All'){
   const normalized=query.normalize('NFC').toLowerCase().trim();
   const asCode=normalized.replace(/[\s_-]+/g,'');
   if(/^[a-z]{2,5}\d+$/.test(asCode)) return d.code.toLowerCase().replace('-','')===asCode;
-  if(/\b(?:toe\s*rings?|bichhiya|bichiya)\b|बिछिया/u.test(normalized)){
+  if(/\b(?:nose\s*rings?|nath|nathni|nathiya)\b|नथ(?:िया)?(?:\s|$)/u.test(normalized)){
+    if(d.type!=='Nath')return false;
+  }else if(/\b(?:nose\s*(?:pins?|studs?)|naak ki keel)\b|नाक की कील/u.test(normalized)){
+    if(d.type!=='Nose pins')return false;
+  }else if(/\b(?:toe\s*rings?|bichhiya|bichiya)\b|बिछिया/u.test(normalized)){
     if(d.type!=='Bichhiya')return false;
   }else if(/\b(?:rings?|anguthi|anguthiyan|anduthi)\b|अंगूठी/u.test(normalized)&&d.type!=='Rings')return false;
-  if(/\bchains?\b|चेन|चैन/u.test(normalized)&&!/(payal|ankle|pajeb|पायल)/u.test(normalized)&&d.type!=='Chains')return false;
-  const words=[d.name,d.code,d.code.replace('-',''),d.slug,d.collection,d.type,d.style,d.description,d.tags,vocabulary[d.type],
+  if(/\bchains?\b|चेन|चैन/u.test(normalized)&&!/(payal|ankle|pajeb|पायल|bracelet|ब्रेसलेट|nath|नथ|nose\s*ring|pendant|locket)/u.test(normalized)&&d.type!=='Chains')return false;
+  const fineChain=d.type==='Chains'&&/\b(?:patli|slim|thin|fine)\b/i.test(d.name+' '+d.description+' '+d.tags);
+  const words=[fineChain?'fine thin patli patle patla पतली पतला':'',d.name,d.code,d.code.replace('-',''),d.slug,d.collection,d.type,d.style,d.description,d.tags,vocabulary[d.type],
     d.collection==='Silver'?'chandi chaandi चांदी चाँदी':d.collection==='Gold'?'sona sone सोना सोने':''].join(' ').normalize('NFC').toLowerCase();
-  return normalized.replace(/toe\s*rings?/g,'bichhiya').split(/[\s,]+/u).filter(term=>!['ki','ka','ke','design','designs','dikhaiye','dikhao','wali','aur','show','please','me','some','i','like','to','see','a','for','want','mujhe','chahiye','dikhana','hai','की','का','के','दिखाओ','डिजाइन'].includes(term)).every(term=>words.includes(term));
+  return normalized.replace(/nose\s*rings?/g,'nath').replace(/toe\s*rings?/g,'bichhiya').split(/[\s,]+/u).filter(term=>!['ki','ka','ke','design','designs','dikhaiye','dikhao','wali','aur','show','please','me','some','i','like','to','see','a','for','want','mujhe','chahiye','dikhana','hai','की','का','के','दिखाओ','डिजाइन'].includes(term)).every(term=>words.includes(term));
 }
