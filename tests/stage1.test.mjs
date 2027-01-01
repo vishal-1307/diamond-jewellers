@@ -63,7 +63,7 @@ test('rendered structured data contains no unsupported product, price, payment o
     for (const match of read(path).matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) {
       const value = JSON.parse(match[1]);
       const text = JSON.stringify(value);
-      assert.doesNotMatch(text, /"@type":"(?:Product|Offer|Review|AggregateRating)"|priceRange|paymentAccepted|"logo"/);
+      assert.doesNotMatch(text, /"@type":"(?:Product|Offer|Review|AggregateRating)"|priceRange|paymentAccepted/);
     }
   }
 });

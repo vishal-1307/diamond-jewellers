@@ -5,6 +5,7 @@ import '../styles/shop-features.css';
 import '../styles/shop-catalogue.css';
 import ShopGuide from '../components/ShopGuide.astro';
 import {isDemo,DEMO_DISCLAIMER} from '../lib/products';
+import AppIcons from '../components/AppIcons.astro';
 import SEO from '../components/SEO.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -23,7 +24,7 @@ interface Props {
   stickyCta?: boolean;
 }
 const review = import.meta.env.PUBLIC_DESIGN_REVIEW === '1';
-const viewer = Astro.url.pathname.replace(/\/$/, "") === "/showroom";
+const viewer = /^\/showroom(?:\.html|\/)?$/.test(Astro.url.pathname);
 const { title, description, ogImage, ogImageWidth,ogImageHeight,ogImageAlt, ogType, jsonLd, noindex, stickyCta = false } = Astro.props;
 ---
 
@@ -33,10 +34,7 @@ const { title, description, ogImage, ogImageWidth,ogImageHeight,ogImageAlt, ogTy
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     {review && <meta name="format-detection" content="telephone=no,email=no"/>}
-    <meta name="theme-color" content="#fffbf5" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <AppIcons/>
     {!isDemo && <link rel="sitemap" href="/sitemap-index.xml" />}
 
     <link rel="preload" href="/fonts/dm.woff2" as="font" type="font/woff2" crossorigin />
@@ -46,7 +44,6 @@ const { title, description, ogImage, ogImageWidth,ogImageHeight,ogImageAlt, ogTy
     <SEO title={title} description={description} ogImage={ogImage} ogImageWidth={ogImageWidth} ogImageHeight={ogImageHeight} ogImageAlt={ogImageAlt} ogType={ogType} jsonLd={jsonLd} noindex={review || noindex || isDemo || !!process.env.CATALOGUE_TEST_MEDIA_ORIGIN} />
   </head>
   <body data-demo-mode={isDemo ? "true" : undefined} class="min-h-dvh" data-sticky-cta={stickyCta ? "" : undefined}>
-    {review && !viewer && <aside class="review-strip">Design preview · Enquiries stay on this device</aside>}
     {!viewer && <Header/>}
     {isDemo && <aside class="demo-notice" aria-label="Local demonstration"><strong>Local design demonstration</strong><span>{DEMO_DISCLAIMER}</span></aside>}
 

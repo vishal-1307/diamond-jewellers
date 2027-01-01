@@ -26,6 +26,15 @@ a{color:inherit;text-decoration:none}
 p a,.reading a,.small a{text-decoration:underline;text-underline-offset:3px}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
 main:focus{outline:0}
+/* Keep the app canvas neutral behind system gestures and fill short screens. */
+@media (display-mode:standalone),(display-mode:fullscreen),(display-mode:window-controls-overlay){
+  :root{--paper:#fff;overscroll-behavior-y:none}
+  body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+  body>main{flex:1 0 auto;min-width:0}
+  body>header{padding-top:env(safe-area-inset-top,0px)}
+  body>footer{flex-shrink:0}
+  body .showroom{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+}
 [hidden]{display:none!important}
 ::selection{color:white;background:var(--red)}
 .skip{position:fixed;left:10px;top:-120px;padding:15px;background:white;z-index:100}
@@ -55,13 +64,12 @@ main:focus{outline:0}
 .btn:active,.icon:active,.round:active{transform:scale(.95)}
 .btn:focus-visible{outline-color:var(--gold)}
 /* Navigation */
-.review-strip{padding:6px 12px;background:var(--claret);color:var(--paper);text-align:center;font:500 12px/1.4 DM,sans-serif;letter-spacing:.02em}
 header{position:sticky;top:0;background:var(--paper);z-index:10;border-bottom:1px solid #51111d12}
-.header-in,.actions,.desk-nav,.brand,.dropdown{display:flex;align-items:center}
-.header-in{height:calc(var(--header) - 1px);justify-content:space-between;gap:12px}
-.brand{color:var(--red);gap:10px;width:max-content}
-.brand span{font:29px/1.15 Cinzel,serif;letter-spacing:.028em;text-align:center;text-transform:uppercase}
-.brand small{font:600 10.5px/1.35 DM,sans-serif;letter-spacing:.43em;display:block;margin:2px 0 0;padding-left:.43em}
+.actions,.desk-nav,.brand,.dropdown{display:flex;align-items:center}
+.header-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:calc(var(--header) - 1px);gap:12px}
+.brand{width:clamp(218px,17.5vw,282px);max-width:100%;min-height:44px}
+.brand img,.shop-name img{display:block;width:100%;height:auto;object-fit:contain}
+.drawer .brand{width:min(218px,62vw)}
 .desk-nav{gap:clamp(22px,2.38vw,48px);font-size:15px;font-weight:500}
 .desk-nav a,.line{position:relative}
 .desk-nav>a,.dropdown>a{padding:14px 0}
@@ -73,7 +81,7 @@ header{position:sticky;top:0;background:var(--paper);z-index:10;border-bottom:1p
 .choices{position:absolute;top:100%;left:-24px;width:224px;padding:14px 24px;background:var(--paper);border-radius:12px;box-shadow:0 10px 36px #31110a24;animation:enter .25s var(--ease)}
 .choices a{display:block;padding:12px 0}
 .actions{color:var(--claret);gap:1px}
-.actions .btn{min-height:44px;padding:10px 22px;margin-left:16px;gap:9px;font-size:14px}
+.header-in .actions{justify-self:end}
 .saved{position:relative}
 .saved span{position:absolute;top:1px;right:1px;color:white;background:var(--red);border:1.5px solid var(--paper);font-size:10px;line-height:17px;min-width:20px;min-height:20px;padding:0 2px;border-radius:18px}
 .menu{display:none}
@@ -132,10 +140,26 @@ header{position:sticky;top:0;background:var(--paper);z-index:10;border-bottom:1p
 .copy>.kicker{display:flex;margin:0 0 20px}
 .invite{max-width:700px;margin:auto;padding-inline:24px}
 .invite p,.empty p{margin:15px 0 26px}
+/* The contact shortcut stays clear of the phone's gesture area. */
+.floating-whatsapp{
+  --inset:clamp(16px,2.2vw,32px);
+  position:fixed;z-index:9;
+  right:calc(var(--inset) + env(safe-area-inset-right,0px));
+  bottom:calc(var(--inset) + env(safe-area-inset-bottom,0px));
+  display:grid;place-items:center;width:56px;height:56px;border-radius:50%;
+  color:white;background:#16ad59;border:2px solid #ffffffeb;
+  box-shadow:0 4px 14px #30101826,0 1px 3px #3010181f;
+  transition:background .2s,transform .2s var(--ease)
+}
+.floating-whatsapp svg{stroke-width:1.8}
+.floating-whatsapp:focus-visible{outline:3px solid var(--claret);outline-offset:3px}
+.floating-whatsapp:active{transform:scale(.96)}
+body:has(dialog[open],input:focus,textarea:focus,select:focus,.toast:not(:empty)) .floating-whatsapp{display:none}
+@media print{.floating-whatsapp{display:none}}
 /* Store details and direct actions */
 footer{background:#410e17;color:var(--paper);padding-block:clamp(52px,4.8vw,88px) calc(clamp(36px,3vw,62px) + env(safe-area-inset-bottom))}
 .shop-footer{text-align:center}
-.shop-name{font:clamp(38px,3.35vw,62px)/1.14 var(--serif);color:inherit;letter-spacing:-.04em}
+.shop-name{display:block;width:clamp(235px,24vw,340px);max-width:85%;margin:auto}
 .shop-footer address{margin-top:20px;color:#f8e6da;font-size:1rem}
 .shop-hours{color:#f0c88f;margin-top:9px;font-size:1rem}
 .shop-actions,.shop-actions a{display:flex;justify-content:center;align-items:center}

@@ -27,7 +27,7 @@ const ogAbsolute = ogImage.startsWith('http') ? ogImage : new URL(ogImage, site.
 const fullTitle = title.includes(site.name) ? title : `${title} | ${site.name}`;
 const pageLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const dailyHours = /^Mo-Su (\d{2}:\d{2})-(\d{2}:\d{2})$/.exec(site.hours.schema);
-const imageAlt = ogImageAlt ?? `${site.name} — A Legacy Since ${site.foundedYear}`;
+const imageAlt = ogImageAlt ?? `${site.name} — Benipatti, since ${site.foundedYear}`;
 
 // Site-wide graph: lets search engines connect every page to the one business,
 // The catalogue search remains accessible; no unsupported search-result feature is promised.
@@ -50,6 +50,7 @@ const siteLd = {
     {
       '@type': 'JewelryStore',
       '@id': `${site.url}/#business`,
+      logo: new URL('/icons/dj-knot-512.png',site.url).href,
       name: site.name,
       description: `Family jewellery shop at Vidyapati Chowk in ${site.address.locality}, Madhubani, Bihar, established in ${site.foundedYear}.`,
       url: `${site.url}/`,

@@ -1,6 +1,6 @@
 // Stage 1: public static files only. Never cache catalogue JSON or private routes.
-const CACHE = 'dj-catalogue-v5';
-const SHELL = ['/', '/offline.html', '/favicon.svg'];
+const CACHE = 'dj-knot-v6';
+const SHELL = ['/', '/offline.html', '/favicon.svg?v=knot', '/brand/dj-knot.svg', '/brand/dj-knot-white.svg', '/icons/dj-knot-192.png', '/icons/dj-knot-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });

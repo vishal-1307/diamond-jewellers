@@ -17,6 +17,7 @@ export async function checkReview(dir, site) {
   assert.equal(designs.length,24);
   assert.deepEqual(JSON.parse(await read('products.json')),[]);
   assert(!files.some(f=>/^(?:product|api|admin)\/|(?:^|\/)\.|\.map$/.test(f)));
+  assert(!/class="floating-whatsapp"|<header>|<footer>/.test(await read('showroom.html')));
   const map = await read('sitemap-0.xml');
   const pages = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]));
   assert.equal(pages.length,38);
@@ -24,6 +25,9 @@ export async function checkReview(dir, site) {
     assert.equal(page.origin,site);
     const html = await read(page.pathname==='/'?'index.html':page.pathname.slice(1)+'.html');
     assert(html.includes('content="noindex, nofollow"'),page.href);
+    assert(!/class="review-strip"|Enquiries stay on this device/i.test(html),page.href);
+    assert(html.includes('name="theme-color" content="#ffffff"'),page.href);
+    assert(html.includes('class="floating-whatsapp" href="/custom#preview"'),page.href);
     assert(html.includes('property="og:url" content="'+page.href+'"'),page.href);
   }
   for(const design of designs) {

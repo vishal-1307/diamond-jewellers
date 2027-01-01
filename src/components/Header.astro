@@ -11,7 +11,7 @@ const [collections,...secondary]=mainNav;
 <header>
   <div class="wide header-in">
     <button class="icon menu" aria-label="Open menu" data-open="nav"><Icon name="menu" size={24}/></button>
-    <a class="brand" href="/" aria-label={site.name+' home'}><span>Diamond <small>Jewellers</small></span></a>
+    <a class="brand" href="/" aria-label={site.name+' home'}><img src="/brand/dj-knot.svg" width="430" height="100" alt={site.name}/></a>
     <nav class="desk-nav" aria-label="Main">
       <div class="dropdown">
         <a href={collections.href} aria-current={isActive(path,collections.href)||undefined}>{collections.label}</a>
@@ -25,14 +25,11 @@ const [collections,...secondary]=mainNav;
     <div class="actions">
       <button class="icon" data-open="search" aria-label="Search designs"><Icon name="search" size={22}/></button>
       <a href="/saved" class="icon saved" aria-label="Saved designs"><Icon name="heart" size={22}/><span hidden id="cart-count" data-count></span></a>
-      <a class="btn whatsapp" aria-label="Enquire on WhatsApp" href={generalEnquiry()} target="_blank" rel="noopener noreferrer">
-  <Icon name="whatsapp"/><span>Enquire</span>
-</a>
     </div>
   </div>
 </header>
 <dialog id="nav" class="drawer" aria-label="Main menu">
-  <div class="panel-head"><a class="brand" href="/" aria-label={site.name+' home'}><span>Diamond <small>Jewellers</small></span></a><button class="icon" data-close aria-label="Close"><Icon name="close" size={23}/></button></div>
+  <div class="panel-head"><a class="brand" href="/" aria-label={site.name+' home'}><img src="/brand/dj-knot.svg" width="430" height="100" alt={site.name}/></a><button class="icon" data-close aria-label="Close"><Icon name="close" size={23}/></button></div>
   <nav>
     {mainNav.map(n=><a href={n.href} aria-current={isActive(path,n.href)||undefined}>{n.label}</a>)}
     <a href="/saved">Saved Designs</a>

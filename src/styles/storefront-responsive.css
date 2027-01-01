@@ -5,6 +5,7 @@
   .icon:hover{background:var(--tint)}
   .save:hover{background:#fff}
   .btn:hover,.round:hover{background:var(--claret);color:white}
+  .floating-whatsapp:hover{background:#108346;color:white;transform:translateY(-2px)}
   .btn.whatsapp:hover{background:#1fc561;color:#042b1b}
   .ivory:hover{background:#f6dcaf;color:var(--claret);border-color:#f6dcaf}
   .categories a:hover img,.tile a:hover img{transform:scale(1.045)}
@@ -12,17 +13,16 @@
 }
 @media(max-width:1190px){
   :root{--header:78px;--gutter:4.5vw}
-  .brand span{font-size:24px}.brand small{font-size:9px}
+  .brand{width:194px}
   .desk-nav{gap:20px;font-size:14px}
-  .actions .btn{margin-left:6px;padding-inline:17px}
   .categories a div{padding:16px}
   .categories h3{font-size:24px}
 }
 @media(max-width:1020px){
   :root{--header:74px;--radius:12px}
   .menu{display:flex;margin-left:-8px}
-  .header-in{display:grid;grid-template-columns:1fr auto 1fr;gap:0}
-  .actions{justify-self:end}
+  .header-in{gap:0}
+  .brand{width:222px}
   .desk-nav{display:none}
   .categories,.designs{grid-template-columns:repeat(2,minmax(0,1fr))}
   .categories a{aspect-ratio:1.25}
@@ -38,21 +38,14 @@
 }
 @media(max-width:699px){
   :root{--gutter:5vw;--space:44px;--header:68px;--radius:11px}
-  .brand{gap:6px}
-  .brand span{font-size:20px}
-  .brand small{font-size:8px;letter-spacing:.38em;margin-top:1px}
-  .header-in{--cell:clamp(35px,10.4vw,44px);grid-template-columns:repeat(2,var(--cell)) 1fr repeat(2,var(--cell))}
-  .header-in>*, .actions>*{grid-row:1}
-  .header-in .brand{grid-column:3;justify-self:center}
-  .menu{width:var(--cell);grid-column:1;margin-left:-5px}
-  .actions{display:contents}
-  .actions .icon{width:var(--cell)}
-  .actions [data-open]{grid-column:2}
-  .actions .saved{grid-column:4;justify-self:end;margin-right:4px}
-  .actions .icon svg{width:20px}
-  .actions .whatsapp{grid-column:5;padding:0;margin:0;width:var(--cell);min-height:var(--cell);justify-self:end}
-  .actions .whatsapp svg{width:60%;height:auto}
-  .actions .whatsapp span{display:none}
+  .header-in{--cell:clamp(35px,10.4vw,44px);grid-template-columns:1fr min(214px,calc(100% - 4 * var(--cell) + 12px)) 1fr}
+  .header-in .brand{width:100%;justify-self:center;padding-inline:3px}
+  .menu{width:var(--cell);margin-left:-5px}
+  .header-in .actions{margin-right:-7px}
+  .header-in .icon{width:var(--cell)}
+  .header-in .actions svg{width:20px}
+  .floating-whatsapp{width:50px;height:50px}
+  .floating-whatsapp svg{width:29px;height:29px}
   h1{font-size:clamp(37px,10vw,52px)}
   h2,.collections-title{font-size:clamp(32px,8vw,43px)}
   .collections{padding-top:34px}
@@ -74,7 +67,6 @@
   .kicker{font-size:11px}
 }
 @media(max-width:369px){
-  .brand span{font-size:18px}.brand small{font-size:7px}
   .categories a div{padding:10px}
   .categories svg{display:none}
   .collections-title{font-size:29px}
@@ -110,7 +102,6 @@
   .tabs>span{font-size:12px}
 }
 @media(max-width:699px){
-  .brand span{font-size:21px}
   .drawer{padding-top:14px}
   .panel{padding:22px;max-height:90dvh}
   .panel-head h2{font-size:30px}
@@ -154,7 +145,6 @@
   .viewer-photo span{font-size:12px;bottom:12px}
 }
 @media(max-width:399px){
-  .brand span{font-size:19px}
   .btn{font-size:14px;padding-inline:20px}
   .product .btn{padding-inline:14px}
   .product .save{width:46px;height:46px}
@@ -169,7 +159,6 @@
 @media(max-width:359px){
   .panel{padding:18px}
   .panel-head h2{font-size:26px}
-  .brand span{font-size:17px}
   .category-nav{gap:10px}
   .category-nav a{font-size:12px}
   .product .row+.row{gap:13px}
@@ -208,7 +197,6 @@
   .hero-copy .kicker{justify-content:center;font-size:12px;letter-spacing:.13em;margin-bottom:14px}
   .hero-copy h1{font-size:clamp(43px,13.2vw,71px);letter-spacing:-.047em;margin:0}
   .hero .explore{margin-top:23px;min-height:48px}
-  .shop-name{font-size:clamp(31px,8.8vw,39px)}
   footer{padding-block:46px calc(28px + env(safe-area-inset-bottom))}
   .shop-footer address{margin-top:18px;font-size:.9375rem}
   .shop-actions{justify-content:space-evenly;max-width:440px;gap:4px;padding-top:18px;margin-top:24px}
@@ -226,8 +214,7 @@
 }
 @media (min-width:480px) and (max-width:1020px) and (max-height:500px) and (orientation:landscape){
   :root{--header:57px}
-  .brand span{font-size:19px}
-  .brand small{font-size:8px}
+  .header-in .brand{max-width:188px}
   .hero{min-height:clamp(250px,calc(100svh - var(--header)),max(322px,42vw));display:grid}
   .frames{position:absolute;height:100%}
   .frames:after{background:linear-gradient(90deg,#24000444,transparent 60%)}

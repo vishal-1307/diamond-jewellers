@@ -2,10 +2,15 @@
 import {site} from '../config/site';
 import Icon from './ShopIcon.astro';
 import {generalEnquiry} from '../lib/waLink';
+const review = import.meta.env.PUBLIC_DESIGN_REVIEW === '1';
 ---
+<a class="floating-whatsapp" href={generalEnquiry()} aria-label="Enquire on WhatsApp"
+   target={review ? undefined : '_blank'} rel="noopener noreferrer">
+  <Icon name="whatsapp" size={32}/>
+</a>
 <footer>
   <div class="wrap shop-footer">
-    <p class="shop-name">{site.name}</p>
+    <a class="shop-name" href="/" aria-label={site.name+' home'}><img src="/brand/dj-knot-white.svg" alt={site.name} width="430" height="100" loading="lazy"/></a>
     <address>{site.address.line1}<br/>{site.address.line2}</address>
     <p class="shop-hours">Open daily, 8 am – 8 pm</p>
     <div class="shop-actions">
@@ -17,3 +22,13 @@ import {generalEnquiry} from '../lib/waLink';
     </div>
   </div>
 </footer>
+<script>
+  // The footer has its own WhatsApp link. Keep all three footer actions clear.
+  const footer = document.querySelector('footer');
+  const floating = document.querySelector<HTMLAnchorElement>('.floating-whatsapp');
+  if (footer && floating && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      floating.hidden = entry.isIntersecting;
+    }).observe(footer);
+  }
+</script>

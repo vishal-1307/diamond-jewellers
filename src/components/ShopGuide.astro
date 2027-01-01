@@ -26,7 +26,7 @@ const review = import.meta.env.PUBLIC_DESIGN_REVIEW === '1';
     <button class="icon" data-close aria-label="Close"><Icon name="close" size={23}/></button>
   </div>
   <p class="message"></p>
-  <p class="small">{review ? 'Design preview. This message stays on your device.' : 'You can edit your message and attach a photograph in WhatsApp before sending. An enquiry doesn’t place an order.'}</p>
+  <p class="small">{review ? 'This draft stays on your device. No message will be sent.' : 'You can edit your message and attach a photograph in WhatsApp before sending. An enquiry doesn’t place an order.'}</p>
   <div class="row">
     {!review && <a id="continue" class="btn whatsapp" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp"/> Continue to WhatsApp</a>}
     <button data-close class="line">Back</button>
