@@ -16,7 +16,7 @@ export async function checkReview(dir, site) {
   const designs = JSON.parse(await readFile(new URL('../src/config/designs.json',import.meta.url),'utf8'));
   assert.equal(designs.filter(d=>d.sheet).length,24);
   const approved = designs.filter(d=>!d.sheet);
-  assert.equal(approved.length,504);
+  assert.equal(approved.length,604);
   const artwork = await readdir(new URL('../src/assets/designs/',import.meta.url));
   assert.deepEqual(artwork.sort(),approved.map(d=>d.slug+'.webp').sort());
   const variants = designs.flatMap(d=>(d.sheet?[220,320,600]:[220,320,600,960]).map(w=>'designs-art/'+d.slug+'-'+w+'.webp'));

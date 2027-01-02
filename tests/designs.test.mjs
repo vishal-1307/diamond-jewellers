@@ -17,7 +17,7 @@ test('Approved design references have distinct files, stable links, disclosures 
   assert.doesNotMatch(map,/\/(?:showroom|saved|admin)(?:\/|<)/);
   const hashes=new Set();
   const budgets={220:20000,320:34000,600:110000,960:180000};
-  assert.equal(data.length,528);
+  assert.equal(data.length,628);
   assert.equal(new Set(data.map(d=>d.code)).size,data.length);
   assert.equal(new Set(data.map(d=>d.name.toLowerCase())).size,data.length);
   for(const d of data){
@@ -55,6 +55,7 @@ test('common in-shop terms distinguish neck chains, anklets, toe rings and finge
   for(const query of ['gold bali','baali','बाली']){
     const hoops=data.filter(d=>gallery.matchesDesign(d,query));
     assert.equal(hoops.filter(d=>d.style==='Drop bali').length,18);
+    assert.equal(hoops.filter(d=>d.style==='Small bali').length,54);
     assert.ok(hoops.every(d=>d.type==='Earrings'));
   }
   for(const query of ['naak ki bali','नाक की बाली']){
@@ -127,8 +128,8 @@ test('gallery keeps public design references distinct from shop stock and privat
   const legacy=['GL-J03','GL-MT01','SL-B05','SL-P05'];
   for(const code of legacy)assert.ok(data.some(d=>!d.sheet&&d.code===code),code);
   const batch=data.filter(d=>!d.sheet&&!legacy.includes(d.code));
-  assert.equal(batch.length,500);
-  const groups={'Rings':105,'Earrings':124,'Chains':14,'Payal':28,'Bichhiya':58,'Bracelets':25,'Bangles':8,
-    'Nose pins':36,'Pendants':22,'Pendant sets':57,'Nath':3,'Necklaces':19,'Maang tikka':1};
+  assert.equal(batch.length,600);
+  const groups={'Rings':105,'Earrings':178,'Chains':14,'Payal':28,'Bichhiya':58,'Bracelets':25,'Bangles':8,
+    'Nose pins':82,'Pendants':22,'Pendant sets':57,'Nath':3,'Necklaces':19,'Maang tikka':1};
   for(const [type,count] of Object.entries(groups))assert.equal(batch.filter(d=>d.type===type).length,count,type);
 });
